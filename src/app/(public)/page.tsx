@@ -12,8 +12,10 @@ import { StoryCard } from "@/components/feed/story-card";
 import { StoryThumbList } from "@/components/feed/story-thumb-list";
 import { VideoCard } from "@/components/feed/video-card";
 import { buildCategoryTree } from "@/lib/categories";
+import { PUBLIC_PROFILES } from "@/lib/content/profiles";
+import { SOURCE_REGISTER } from "@/lib/content/sources";
+import { HISTORICAL_RECORDS, formatRecordDate } from "@/lib/content/timeline";
 import {
-  getAdminProfiles,
   getCategoriesWithCounts,
   getHomepagePins,
   getLatestPosts,
@@ -24,16 +26,17 @@ import {
 } from "@/lib/data";
 import { resolveHomepage } from "@/lib/homepage";
 import type { VideoItem } from "@/lib/types";
-import { buttonPrimary, buttonSecondary, inputBase } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, kicker, textLink } from "@/lib/ui";
+
+const DESCRIPTION =
+  "WaningDay connects history, public affairs and original ideas through research, documentary analysis and records you can explore for yourself.";
 
 export const metadata: Metadata = {
-  title: { absolute: "Pulse | Independent News" },
-  description:
-    "Independent reporting on politics, the economy, cities, technology, environment, education, and sport.",
+  title: { absolute: "WaningDay | Evidence. Context. Perspective." },
+  description: DESCRIPTION,
   openGraph: {
-    title: "Pulse | Independent News",
-    description:
-      "Independent reporting on politics, the economy, cities, technology, environment, education, and sport.",
+    title: "WaningDay | Evidence. Context. Perspective.",
+    description: DESCRIPTION,
     type: "website",
   },
 };
@@ -41,15 +44,16 @@ export const metadata: Metadata = {
 const container = "mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8";
 const section = "flex flex-col gap-10 py-16 lg:py-24";
 
-/**
- * The 5 journalist links in the hero panel beside Top stories, in slot order:
- * 1 = large feature, 2 = button on the feature, 3-5 = cards. Put usernames here to choose
- * them; any empty slots are filled with the remaining active journalists, sorted by name.
+/*
+ * Homepage copy from the WaningDay handover (section 04). Launch display rules: feature the
+ * constitution, Web history and inflation articles; show Watch only with published media,
+ * otherwise link to the honest series description; no invented view counts, testimonials,
+ * subscriber totals, interviews, awards or latest-news tickers; never label AI-assisted desk
+ * explainers as eyewitness reporting. No newsletter block until subscriptions work.
  */
-const FEATURED_JOURNALISTS: string[] = [];
 
-/** The section given its own desk on the homepage, below the front page. */
-const DESK_SLUG = "politics";
+/** The topic given its own desk on the homepage, below the front page. */
+const DESK_SLUG = "politics-governance";
 
 function uniqueByPost(items: VideoItem[], limit: number): VideoItem[] {
   const seen = new Set<string>();
@@ -64,7 +68,7 @@ function uniqueByPost(items: VideoItem[], limit: number): VideoItem[] {
 }
 
 export default async function HomePage() {
-  const [latestPosts, pins, oldestPosts, categoryCounts, stats, videoItems, deskResult, adminProfiles] = await Promise.all([
+  const [latestPosts, pins, oldestPosts, categoryCounts, stats, videoItems, deskResult] = await Promise.all([
     getLatestPosts(30),
     getHomepagePins(),
     getOldestPosts(8),
@@ -72,17 +76,17 @@ export default async function HomePage() {
     getSiteStats(),
     getVideoItems({ limit: 30 }),
     listPublishedPosts({ categorySlug: DESK_SLUG, pageSize: 10 }),
-    getAdminProfiles(),
   ]);
-  const categories = buildCategoryTree(categoryCounts);
+  // Empty topics stay out of prominent navigation until useful content exists.
+  const categories = buildCategoryTree(categoryCounts).filter((category) => category.postCount > 0);
 
-  // Slot 1 is the main story and slots 2-5 sit beside it: pinned by a super admin at
-  // /control/homepage, otherwise filled with the newest stories.
+  // Slot 1 is the main item and slots 2-5 sit beside it: pinned by a super admin at
+  // /control/homepage, otherwise filled with the newest items.
   const { slots, rest } = resolveHomepage(latestPosts, pins);
   const frontStories = slots.map((entry) => entry.post);
   const frontIds = new Set(slots.map((entry) => entry.post.id));
 
-  // Each story appears once: front page, then the section desk, then the Latest grid.
+  // Each item appears once: front page, then the topic desk, then the evidence grid.
   const deskSection = categories.find((category) => category.slug === DESK_SLUG);
   const deskPosts = deskResult.items.filter((post) => !frontIds.has(post.id)).slice(0, 5);
   const deskIds = new Set(deskPosts.map((post) => post.id));
@@ -92,71 +96,77 @@ export default async function HomePage() {
   const picks =
     stats.publishedStories >= 3 ? oldestPosts.filter((post) => !shownIds.has(post.id)).slice(0, 2) : [];
   const videos = uniqueByPost(videoItems, 3);
-  // Active admins first, then by name. Chosen usernames take the first slots.
-  const admins = [...adminProfiles].sort((a, b) => {
-    if (a.status !== b.status) return a.status === "ACTIVE" ? -1 : 1;
-    return a.displayName.localeCompare(b.displayName);
-  });
-  const chosen = FEATURED_JOURNALISTS.flatMap((username) => admins.filter((admin) => admin.username === username));
-  const journalists = [...chosen, ...admins.filter((admin) => !chosen.includes(admin))].slice(0, 5);
 
   return (
     <>
-      <h1 className="sr-only">Pulse: independent news</h1>
+      {/* Hero */}
+      <section aria-labelledby="home-heading" className={clsx(container, "pt-12 pb-6 sm:pt-16")}>
+        <div className="flex max-w-3xl flex-col gap-6">
+          <p className={kicker}>Evidence. Context. Perspective.</p>
+          <h1 id="home-heading" className="font-serif text-5xl leading-tight font-bold text-ink lg:text-6xl">
+            Understand the events. Examine the evidence.
+          </h1>
+          <p className="text-lg leading-8 text-muted">{DESCRIPTION}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/news" className={buttonPrimary}>
+              Explore the records
+            </Link>
+            <Link href="/about" className={buttonSecondary}>
+              About WaningDay
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* 1. Front page */}
-      <section aria-label="Top stories" className={clsx(container, "pt-6 pb-4 lg:pt-10")}>
+      <section aria-label="Featured items" className={clsx(container, "pt-6 pb-4")}>
         {frontStories.length > 0 ? (
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-8">
             <div
               className={clsx(
                 "lg:col-span-4",
-                journalists.length > 0 ? "order-last lg:order-first" : "lg:col-span-12",
+                PUBLIC_PROFILES.length > 0 ? "order-last lg:order-first" : "lg:col-span-12",
               )}
             >
               <StoryThumbList posts={frontStories} />
             </div>
-            {journalists.length > 0 ? (
+            {PUBLIC_PROFILES.length > 0 ? (
               <div className="lg:col-span-8">
-                <FeaturedJournalists journalists={journalists} allJournalists={admins} />
+                <FeaturedJournalists journalists={PUBLIC_PROFILES} />
               </div>
             ) : null}
           </div>
         ) : (
           <EmptyState
             icon={Newspaper}
-            title="No stories published yet"
-            description="The newsroom is preparing its first stories. Check back soon."
-            action={{ href: "/about", label: "About Pulse" }}
+            title="No published items match these filters."
+            description="Research in this topic is in preparation."
+            action={{ href: "/about", label: "About WaningDay" }}
           />
         )}
       </section>
 
       <div className={container}>
-        {/* 2. Section desk (hidden when the section has no further stories) */}
+        {/* 2. Topic desk (hidden when the topic has no further items) */}
         {deskSection && deskPosts.length > 0 ? (
           <div className="py-16 lg:py-24">
             <DeskSection section={deskSection} posts={deskPosts} />
           </div>
         ) : null}
 
-        {/* 4. Categories */}
-        <section aria-labelledby="categories-heading" className={clsx(section, "pt-0 lg:pt-0")}>
-          <SectionHeading
-            id="categories-heading"
-            title="Categories"
-            action={{ href: "/categories", label: "View all" }}
-          />
-          {categories.length > 0 ? (
-            <CategoryGrid categories={categories} />
-          ) : (
-            <EmptyState icon={FolderOpen} headingLevel="h3" title="No categories yet" />
-          )}
-        </section>
-
-        {/* 5. Latest stories */}
-        <section aria-labelledby="latest-heading" className={clsx(section, "pt-0 lg:pt-0")}>
-          <SectionHeading id="latest-heading" title="Latest stories" action={{ href: "/news", label: "View all" }} />
+        {/* 3. Start with the evidence */}
+        <section aria-labelledby="latest-heading" className={clsx(section, deskPosts.length > 0 && "pt-0 lg:pt-0")}>
+          <div className="flex flex-col gap-4">
+            <SectionHeading
+              id="latest-heading"
+              title="Start with the evidence"
+              action={{ href: "/news", label: "View all" }}
+            />
+            <p className="max-w-3xl text-lg leading-8 text-muted">
+              Read accessible explainers, compare accounts and follow the sources behind the story.
+              Each article identifies its evidence and separates documented events from interpretation.
+            </p>
+          </div>
           {latest.length > 0 ? (
             <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {latest.map((post) => (
@@ -167,17 +177,61 @@ export default async function HomePage() {
             <EmptyState
               icon={Newspaper}
               headingLevel="h3"
-              title="More stories coming soon"
-              description="New reporting appears here as the newsroom publishes it."
-              action={{ href: "/news", label: "Browse news" }}
+              title="More explainers are in preparation"
+              description="New items appear here once they are approved and published."
+              action={{ href: "/news", label: "Analysis & Records" }}
             />
           )}
         </section>
 
-        {/* 6. Editor's picks (hidden when there are fewer than 3 stories) */}
+        {/* 4. History in context */}
+        <section aria-labelledby="history-heading" className={clsx(section, "pt-0 lg:pt-0")}>
+          <div className="flex flex-col gap-4">
+            <SectionHeading id="history-heading" title="History in context" />
+            <p className="max-w-3xl text-lg leading-8 text-muted">
+              Dates tell us when something happened. Documents and competing accounts help us
+              understand what it meant. Explore the decisions, institutions and ideas that shaped
+              later events.
+            </p>
+          </div>
+          <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2">
+            {HISTORICAL_RECORDS.map((record) => {
+              const source = SOURCE_REGISTER[record.source];
+              return (
+                <li key={`${record.date}-${record.record}`} className="flex flex-col gap-2 bg-paper p-6">
+                  <p className="font-serif text-2xl font-bold text-primary">{formatRecordDate(record)}</p>
+                  <p className="text-base font-semibold text-ink">{record.record}</p>
+                  <p className="text-sm text-muted">
+                    Historical record · {record.region} ·{" "}
+                    <a href={source.url} target="_blank" rel="noopener noreferrer" className={textLink}>
+                      {source.id} {source.title}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="text-sm leading-6 text-muted">
+            Each entry is a dated historical record, not a publication date or proof of its wider
+            effects. Dates are shown only as precisely as the source records them.
+          </p>
+        </section>
+
+        {/* 5. Topics */}
+        <section aria-labelledby="categories-heading" className={clsx(section, "pt-0 lg:pt-0")}>
+          <SectionHeading id="categories-heading" title="Topics" action={{ href: "/categories", label: "View all" }} />
+          {categories.length > 0 ? (
+            <CategoryGrid categories={categories} />
+          ) : (
+            <EmptyState icon={FolderOpen} headingLevel="h3" title="Research in this topic is in preparation." />
+          )}
+        </section>
+
+        {/* 6. More from the archive (hidden when there are fewer than 3 items) */}
         {picks.length > 0 ? (
           <section aria-labelledby="picks-heading" className={clsx(section, "pt-0 lg:pt-0")}>
-            <SectionHeading id="picks-heading" title="Editor's picks" />
+            <SectionHeading id="picks-heading" title="More to explore" />
             <div className="grid gap-8 lg:grid-cols-2">
               {picks.map((post) => (
                 <StoryCard key={post.id} post={post} variant="horizontal" />
@@ -186,15 +240,20 @@ export default async function HomePage() {
           </section>
         ) : null}
 
-        {/* 7. By the numbers */}
-        <section aria-labelledby="numbers-heading" className={clsx(section, "pt-0 lg:pt-0")}>
-          <SectionHeading id="numbers-heading" title="By the numbers" />
-          <StatTiles stats={stats} />
-        </section>
-
-        {/* 8. Videos */}
-        <section aria-labelledby="videos-heading" className={clsx(section, "pt-0 lg:pt-0")}>
-          <SectionHeading id="videos-heading" title="Videos" action={{ href: "/videos", label: "View all" }} />
+        {/* 7. What If - by UT, and Watch only when media is published */}
+        <section aria-labelledby="what-if-heading" className={clsx(section, "pt-0 lg:pt-0")}>
+          <div className="flex flex-col gap-4">
+            <SectionHeading
+              id="what-if-heading"
+              title="What If - by UT"
+              action={{ href: "/videos#what-if", label: "About the series" }}
+            />
+            <p className="max-w-3xl text-lg leading-8 text-muted">
+              A space for clearly labelled counterfactual analysis. We begin with a documented
+              starting point, explain the assumptions we change, and explore possible outcomes
+              without presenting imagined events as history.
+            </p>
+          </div>
           {videos.length > 0 ? (
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {videos.map((video) => (
@@ -205,65 +264,36 @@ export default async function HomePage() {
             <EmptyState
               icon={Clapperboard}
               headingLevel="h3"
-              title="No videos yet"
-              description="Stories with video or YouTube embeds will appear here."
+              title="Our video collection is in preparation"
+              description="Read our analysis and records while production continues."
+              action={{ href: "/news", label: "Analysis & Records" }}
             />
           )}
         </section>
 
-        {/* 9. Newsletter */}
-        <section
-          aria-labelledby="newsletter-heading"
-          className="grid gap-8 rounded-xl border border-border bg-surface p-8 sm:p-12 lg:grid-cols-12 lg:items-center"
-        >
-          <div className="flex flex-col gap-3 lg:col-span-6">
-            <h2 id="newsletter-heading" className="font-serif text-3xl font-bold text-ink">
-              The Pulse briefing
-            </h2>
-            <p className="text-base leading-7 text-muted">
-              The day&apos;s most important stories, explained in five minutes. Delivered every
-              weekday morning.
-            </p>
-          </div>
-          {/* No action yet. method="dialog" outside a <dialog> makes submitting a no-op. */}
-          <form method="dialog" className="flex flex-col gap-3 lg:col-span-6">
-            <label htmlFor="newsletter-email" className="text-sm font-semibold text-ink">
-              Email address
-            </label>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <input
-                id="newsletter-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                aria-describedby="newsletter-note"
-                className={clsx(inputBase, "h-11 flex-1 border-border")}
-              />
-              <button type="button" aria-disabled="true" aria-describedby="newsletter-note" className={buttonPrimary}>
-                Subscribe
-              </button>
-            </div>
-            <p id="newsletter-note" className="text-sm text-muted">
-              Subscriptions open soon.
-            </p>
-          </form>
+        {/* 8. By the numbers: real counts from published records only */}
+        <section aria-labelledby="numbers-heading" className={clsx(section, "pt-0 lg:pt-0")}>
+          <SectionHeading id="numbers-heading" title="By the numbers" />
+          <StatTiles stats={stats} />
         </section>
 
-        {/* 10. About strip */}
+        {/* 9. People and the public record */}
         <section aria-labelledby="about-strip-heading" className={clsx(section, "lg:grid lg:grid-cols-12 lg:items-end")}>
           <div className="flex flex-col gap-4 border-t-2 border-primary pt-4 lg:col-span-8">
             <h2 id="about-strip-heading" className="font-serif text-3xl font-bold text-ink">
-              Reporting that stays close to the story
+              People and the public record
             </h2>
             <p className="max-w-2xl text-lg leading-8 text-muted">
-              Pulse is an independent newsroom that explains the decisions shaping everyday life,
-              with every claim checked and every correction made in public.
+              Explore research profiles of journalists, commentators and public figures. Inclusion is
+              not a statement of employment, membership or endorsement.
             </p>
           </div>
-          <div className="lg:col-span-4 lg:flex lg:justify-end">
+          <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+            <Link href="/admins" className={buttonSecondary}>
+              Explore profiles
+            </Link>
             <Link href="/about" className={buttonSecondary}>
-              Learn about Pulse
+              About WaningDay
             </Link>
           </div>
         </section>

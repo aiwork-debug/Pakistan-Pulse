@@ -10,10 +10,13 @@ import { ReadingProgress } from "@/components/post/reading-progress";
 import { RelatedStories } from "@/components/post/related-stories";
 import { ShareLinks } from "@/components/post/share-links";
 import { TableOfContents, type TocItem } from "@/components/post/table-of-contents";
+import { ExternalLink } from "lucide-react";
 import { headingAnchor } from "@/lib/blocks";
+import { AI_DISCLOSURE, articleBySlug } from "@/lib/content/articles";
+import { SOURCES_CHECKED, sourcesFor } from "@/lib/content/sources";
 import { getAuthorByUsername, getPostBySlug, getRelatedPosts } from "@/lib/data";
 import { CoverImage } from "@/components/ui/cover-image";
-import { absoluteUrl } from "@/lib/format";
+import { absoluteUrl, formatLongDate } from "@/lib/format";
 import { focusRing, kicker, textLink } from "@/lib/ui";
 
 type PostPageProps = {
@@ -55,6 +58,9 @@ export default async function PostPage({ params }: PostPageProps) {
     post.author ? getAuthorByUsername(post.author.username) : Promise.resolve(null),
   ]);
   const url = absoluteUrl(`/post/${post.slug}`);
+  // Editorial metadata (public label, sources) for WaningDay handover articles.
+  const meta = articleBySlug(post.slug);
+  const sources = meta ? sourcesFor(meta.sources) : [];
   const toc: TocItem[] = post.blocks.flatMap((block, index) =>
     block.type === "heading" && block.text ? [{ id: headingAnchor(block.text, index), text: block.text }] : [],
   );
@@ -72,7 +78,7 @@ export default async function PostPage({ params }: PostPageProps) {
     author: post.author
       ? { "@type": "Person", name: post.author.displayName, url: absoluteUrl(`/authors/${post.author.username}`) }
       : undefined,
-    publisher: { "@type": "Organization", name: "Pulse" },
+    publisher: { "@type": "Organization", name: "WaningDay" },
   };
 
   return (
@@ -110,7 +116,7 @@ export default async function PostPage({ params }: PostPageProps) {
                 <li aria-hidden="true">/</li>
                 <li>
                   <Link href="/news" className={crumbLink}>
-                    News
+                    Analysis &amp; Records
                   </Link>
                 </li>
                 {post.category?.parent ? (
@@ -141,6 +147,7 @@ export default async function PostPage({ params }: PostPageProps) {
                 <p className={kicker}>
                   {post.category.parent ? `${post.category.parent.name} · ` : null}
                   {post.category.name}
+                  {meta ? ` · ${meta.label}` : null}
                 </p>
               ) : null}
               <h1 className="font-serif text-4xl leading-[1.15] font-bold text-ink sm:text-5xl">{post.title}</h1>
@@ -157,10 +164,54 @@ export default async function PostPage({ params }: PostPageProps) {
             ) : null}
           </header>
 
+          {meta ? (
+            <p className="mt-8 rounded-lg border border-border bg-surface px-4 py-3 text-sm leading-6 text-muted">
+              <span className="font-semibold text-ink">{meta.label}.</span> {AI_DISCLOSURE}
+            </p>
+          ) : null}
+
           {/* Body */}
           <div className="mt-12">
             <PostBody blocks={post.blocks} />
           </div>
+
+          {meta ? (
+            <section aria-labelledby="sources-heading" className="mt-16 flex flex-col gap-4 border-t border-border pt-8">
+              <h2 id="sources-heading" className={kicker}>
+                Sources
+              </h2>
+              {sources.length > 0 ? (
+                <>
+                  <ol className="flex flex-col gap-3 text-base">
+                    {sources.map((source) => (
+                      <li key={source.id} className="flex flex-col gap-1">
+                        <span>
+                          <span className="font-semibold text-ink">{source.id}</span>{" "}
+                          <a
+                            href={source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={clsx(textLink, "inline-flex items-center gap-1 font-medium")}
+                          >
+                            {source.title}
+                            <ExternalLink aria-hidden="true" className="size-3.5" />
+                            <span className="sr-only">(opens in a new tab)</span>
+                          </a>
+                        </span>
+                        <span className="text-sm text-muted">{source.note}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="text-sm text-muted">
+                    Sources checked <time dateTime={SOURCES_CHECKED}>{formatLongDate(SOURCES_CHECKED)}</time>.
+                    Access to a source is not a licence to reproduce its images or full text.
+                  </p>
+                </>
+              ) : (
+                <p className="text-base text-muted">{meta.sourceNote}</p>
+              )}
+            </section>
+          ) : null}
 
           {/* Footer */}
           <footer className="mt-20 flex flex-col gap-12">
@@ -176,7 +227,7 @@ export default async function PostPage({ params }: PostPageProps) {
             <ShareLinks url={url} title={post.title} />
 
             <Link href="/news" className={clsx(textLink, "w-fit text-sm")}>
-              Back to all stories
+              Back to Analysis &amp; Records
             </Link>
           </footer>
         </div>

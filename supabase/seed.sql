@@ -1,44 +1,22 @@
--- Pulse seed data. Safe to run more than once.
--- Seeds ONLY the sections and their subcategories. No posts, no fake content.
+-- WaningDay seed data. Safe to run more than once.
+-- Seeds ONLY the topics (editorial handover, 17 November 2026). No posts, no fake content.
+-- The handover articles live in src/lib/content/articles.ts; import them into staging as
+-- drafts with author, reviewer and published_at left empty until actually assigned.
+--
+-- A database seeded with the earlier Pulse sections keeps them (on conflict do nothing).
+-- Archive those out of public views rather than deleting rows that stories still use.
 
 insert into public.categories (slug, name, description) values
-  ('economy', 'Economy', 'Household budgets, prices, jobs, and the policies that shape them.'),
-  ('cities', 'Cities', 'Transport, housing, public space, and how our cities are run.'),
-  ('technology', 'Technology', 'How digital tools change work, money, and public information.'),
-  ('environment', 'Environment', 'Climate, water, energy, and the communities living with change.'),
-  ('education', 'Education', 'Schools, teachers, and the families navigating the system.'),
-  ('sports', 'Sports', 'Grassroots leagues, local clubs, and the people who keep them going.')
+  ('politics-governance', 'Politics & Governance', 'Constitutions, institutions, elections and the exercise of public power.'),
+  ('economy', 'Economy', 'Prices, production, work and the choices that shape economic life.'),
+  ('education', 'Education', 'Learning, access and the policies that shape educational opportunity.'),
+  ('technology-media', 'Technology & Media', 'Digital systems, public information and the history of communication.'),
+  ('environment', 'Environment', 'Climate, resources and the evidence behind environmental decisions.'),
+  ('cities-society', 'Cities & Society', 'Housing, transport, public space and the institutions of everyday life.'),
+  ('sport-society', 'Sport & Society', 'Sport as a historical, social and institutional subject.'),
+  ('history', 'History', 'Dated records and the context behind change over time.')
 on conflict (slug) do nothing;
 
--- Politics section and the subcategories of every section (drizzle/0004 does the same).
-insert into public.categories (slug, name, description) values
-  ('politics', 'Politics', 'Parliament, elections, government, and the decisions made in the country''s name.')
-on conflict (slug) do nothing;
-
-insert into public.categories (slug, name, description, parent_id)
-select child.slug, child.name, child.description, parent.id
-from (values
-  ('national-politics', 'National', 'Government, opposition, and the parties shaping the national debate.', 'politics'),
-  ('elections', 'Elections', 'Campaigns, voting, results, and the rules that govern them.', 'politics'),
-  ('parliament', 'Parliament', 'Debates, bills, and votes in the national and provincial assemblies.', 'politics'),
-  ('diplomacy', 'Diplomacy', 'Foreign policy, regional ties, and international agreements.', 'politics'),
-  ('budget-and-tax', 'Budget & Tax', 'Public finances, tax changes, and where the money goes.', 'economy'),
-  ('business', 'Business', 'Companies, traders, credit, and the people who run small firms.', 'economy'),
-  ('transport', 'Transport', 'Buses, roads, and how people get around the city.', 'cities'),
-  ('housing', 'Housing', 'Rents, permits, and the homes being built or held back.', 'cities'),
-  ('online-safety', 'Online Safety', 'Scams, privacy, and staying safe on everyday apps.', 'technology'),
-  ('open-data', 'Open Data', 'Public records, datasets, and the people who make sense of them.', 'technology'),
-  ('climate', 'Climate', 'Heat, floods, and how communities adapt to a changing climate.', 'environment'),
-  ('green-spaces', 'Green Spaces', 'Parks, trees, and the public spaces that keep cities liveable.', 'environment'),
-  ('schools', 'Schools', 'Classrooms, enrolment, and the families navigating the school system.', 'education'),
-  ('learning', 'Learning', 'Libraries, tutoring, and learning outside the classroom.', 'education'),
-  ('cricket', 'Cricket', 'Club fixtures, community leagues, and the grounds that host them.', 'sports'),
-  ('football', 'Football', 'Leagues, academies, and the growing women''s game.', 'sports')
-) as child(slug, name, description, parent_slug)
-join public.categories parent on parent.slug = child.parent_slug
-on conflict (slug) do nothing;
-
--- Demo super admin placeholder.
 -- Super admins are NOT created in SQL, because the account must exist in Supabase Auth
 -- with a real password. Create the first one with:
 --
@@ -46,3 +24,6 @@ on conflict (slug) do nothing;
 --
 -- That script (scripts/create-super-admin.ts) uses the service role key to create the
 -- auth user and insert a profiles row with role = 'SUPER_ADMIN'.
+--
+-- Only actual contributors receive accounts. Never create an account or byline using a real
+-- public figure's identity; public figures appear only as research profiles.

@@ -148,11 +148,11 @@ export function CompareTable({ chamber, years, detailed }: CompareTableProps) {
     notes.push("The chamber or state total changed, so seat differences are suppressed.");
   if (chamber === "gov") {
     notes.push(
-      "Historical governors use the National Governors Association's following-year annual count, which may also reflect appointments or other non-election changes.",
+      "Governor figures have not yet been added. Governor contests are state elections, not federal elections.",
     );
   }
   if (records.some((record) => record.status === "provisional")) {
-    notes.push("* 2026 is a dated provisional snapshot, not a certified result.");
+    notes.push("* Provisional snapshot, not a certified result.");
   }
 
   return (

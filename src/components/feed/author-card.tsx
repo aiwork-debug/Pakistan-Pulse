@@ -43,7 +43,7 @@ export function AuthorCard({
   publishedCount,
   headingLevel,
   className,
-  role = "Pulse newsroom",
+  role = "WaningDay",
 }: AuthorCardProps) {
   if (variant === "full") {
     const Heading = headingLevel ?? "h1";

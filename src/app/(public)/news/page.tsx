@@ -24,18 +24,29 @@ function first(value: string | string[] | undefined): string | undefined {
 export async function generateMetadata({ searchParams }: NewsPageProps): Promise<Metadata> {
   const q = first((await searchParams).q)?.trim();
   return {
-    title: "News",
+    title: "Analysis & Records",
     description:
-      "Browse every published story across politics, economy, cities, technology, environment, education, and sport.",
+      "Explore explainers, historical records and documentary analysis. Search by subject, person or date and follow the sources behind each item.",
     ...(q ? { robots: { index: false, follow: true } } : {}),
   };
+}
+
+const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
+  { value: "newest", label: "Recently published" },
+  { value: "updated", label: "Recently updated" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "title", label: "Title A-Z" },
+];
+
+function parseSort(value: string | undefined): SortOrder {
+  return SORT_OPTIONS.find((option) => option.value === value)?.value ?? "newest";
 }
 
 function buildHref(params: { q?: string; category?: string; sort?: SortOrder }) {
   const search = new URLSearchParams();
   if (params.category) search.set("category", params.category);
   if (params.q) search.set("q", params.q);
-  if (params.sort === "oldest") search.set("sort", "oldest");
+  if (params.sort && params.sort !== "newest") search.set("sort", params.sort);
   const query = search.toString();
   return query ? `/news?${query}` : "/news";
 }
@@ -43,7 +54,7 @@ function buildHref(params: { q?: string; category?: string; sort?: SortOrder }) 
 export default async function NewsPage({ searchParams }: NewsPageProps) {
   const params = await searchParams;
   const q = first(params.q)?.trim() ?? "";
-  const sort: SortOrder = first(params.sort) === "oldest" ? "oldest" : "newest";
+  const sort: SortOrder = parseSort(first(params.sort));
   const requestedPage = Number.parseInt(first(params.page) ?? "1", 10);
   const page = Number.isFinite(requestedPage) && requestedPage >= 1 ? requestedPage : 1;
 
@@ -92,15 +103,16 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   return (
     <div className="mx-auto max-w-[1280px] px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
       <header className="flex flex-col gap-6 py-12 sm:py-16">
-        <p className={kicker}>All stories</p>
-        <h1 className="font-serif text-5xl leading-tight font-bold text-ink lg:text-6xl">News</h1>
+        <p className={kicker}>Explainers, records and analysis</p>
+        <h1 className="font-serif text-5xl leading-tight font-bold text-ink lg:text-6xl">Analysis &amp; Records</h1>
         <p className="max-w-2xl text-lg leading-8 text-muted">
-          Every published story. Search, filter by topic, or change the order.
+          Explore explainers, historical records and documentary analysis. Search by subject, person
+          or date and follow the sources behind each item.
         </p>
 
         <form role="search" method="get" action="/news" className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
           <label htmlFor="news-search" className="sr-only">
-            Search stories
+            Search titles, summaries and people
           </label>
           <div className="relative flex-1">
             <Search
@@ -112,12 +124,12 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
               name="q"
               type="search"
               defaultValue={q}
-              placeholder="Search headlines and summaries"
+              placeholder="Search titles, summaries and people"
               className={clsx(inputBase, "h-12 border-border pr-4 pl-12")}
             />
           </div>
           {activeCategory ? <input type="hidden" name="category" value={activeCategory.slug} /> : null}
-          {sort === "oldest" ? <input type="hidden" name="sort" value="oldest" /> : null}
+          {sort !== "newest" ? <input type="hidden" name="sort" value={sort} /> : null}
           <button type="submit" className={clsx(buttonPrimary, "h-12")}>
             Search
           </button>
@@ -128,7 +140,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
       <div className="z-30 -mx-4 border-y border-border bg-paper px-4 py-4 sm:-mx-6 sm:px-6 lg:sticky lg:top-[72px] lg:-mx-8 lg:px-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-col gap-3">
-            <CategoryPills label="Filter by section" items={pills} />
+            <CategoryPills label="Filter by topic" items={pills} />
             {subPills.length > 0 ? (
               <CategoryPills
                 label={`Filter ${activeSection?.name ?? ""} by subcategory`}
@@ -149,8 +161,11 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
               defaultValue={sort}
               className={clsx("h-10 rounded-md border border-border bg-paper px-3 text-sm text-ink", focusRing)}
             >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
             <button type="submit" className={clsx(buttonSecondary, "h-10 px-4")}>
               Apply
@@ -164,7 +179,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
           Results
         </h2>
         <p role="status" className="mb-10 text-sm text-muted">
-          Showing {result.total} {result.total === 1 ? "story" : "stories"}
+          Showing {result.total} {result.total === 1 ? "item" : "items"}
           {activeCategory ? ` in ${activeCategory.name}` : ""}
           {q ? ` matching "${q}"` : ""}
         </p>
@@ -173,8 +188,12 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
           <EmptyState
             icon={SearchX}
             headingLevel="h3"
-            title={result.total === 0 && !q && !activeCategory ? "No stories published yet" : "No stories found"}
-            description="Try a different search term or remove the category filter."
+            title={
+              activeCategory && !q
+                ? "Research in this topic is in preparation."
+                : "No published items match these filters."
+            }
+            description="Try another topic or clear the filters."
             action={{ href: "/news", label: "Clear filters" }}
           />
         ) : (
@@ -193,7 +212,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                   params={{
                     q: q || undefined,
                     category: activeCategory?.slug,
-                    sort: sort === "oldest" ? "oldest" : undefined,
+                    sort: sort !== "newest" ? sort : undefined,
                   }}
                 />
               </div>

@@ -32,14 +32,14 @@ export default async function NotFound() {
             <p className={kicker}>Error 404</p>
             <h1 className="font-serif text-5xl leading-tight font-bold text-ink">We couldn&apos;t find that page</h1>
             <p className="text-lg leading-8 text-muted">
-              The link may be broken, or the story may have moved.
+              The link may be broken, or the item may have moved or been withdrawn.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/" className={buttonPrimary}>
                 Go to home
               </Link>
               <Link href="/news" className={buttonSecondary}>
-                Browse news
+                Analysis &amp; Records
               </Link>
             </div>
           </div>
@@ -47,7 +47,7 @@ export default async function NotFound() {
           {suggestions.length > 0 ? (
             <section aria-labelledby="suggested-heading" className="mx-auto mt-16 max-w-3xl">
               <h2 id="suggested-heading" className="border-t-2 border-primary pt-4 font-serif text-2xl font-bold text-ink">
-                Latest stories
+                Latest items
               </h2>
               <div className="mt-8 grid gap-8 md:grid-cols-3">
                 {suggestions.map((post) => (

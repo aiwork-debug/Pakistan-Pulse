@@ -12,7 +12,7 @@ export function RelatedStories({ posts, categoryName }: RelatedStoriesProps) {
   return (
     <section aria-labelledby="related-heading" className="flex flex-col gap-8 border-t-2 border-primary pt-4">
       <h2 id="related-heading" className="font-serif text-3xl font-bold text-ink">
-        {categoryName ? `More in ${categoryName}` : "Related stories"}
+        {categoryName ? `More in ${categoryName}` : "Related items"}
       </h2>
       <div className="grid gap-6 sm:grid-cols-3">
         {posts.map((post) => (

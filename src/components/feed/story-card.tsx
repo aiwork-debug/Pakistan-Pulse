@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import Link from "next/link";
+import { StoryHoverPanel } from "@/components/feed/story-hover-panel";
 import { CoverImage } from "@/components/ui/cover-image";
 import { formatShortDate } from "@/lib/format";
 import type { PostSummary } from "@/lib/types";
@@ -125,7 +126,8 @@ export function StoryCard({ post, variant = "standard", headingLevel = "h3", cla
   }
 
   return (
-    <article className={clsx("group relative flex flex-col gap-4", className)}>
+    <article className={clsx("group relative flex flex-col gap-4 pointer-fine:hover:z-30", className)}>
+      <StoryHoverPanel post={post} />
       <div className="overflow-hidden rounded-lg">
         <Cover post={post} className="aspect-[4/3]" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
       </div>

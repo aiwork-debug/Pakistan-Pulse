@@ -7,10 +7,10 @@ type StatTilesProps = {
 /** Real counts from the database. Zero is shown as zero, never padded with fake numbers. */
 export function StatTiles({ stats }: StatTilesProps) {
   const tiles = [
-    { label: "Published stories", value: stats.publishedStories },
-    { label: "Categories", value: stats.categories },
+    { label: "Published items", value: stats.publishedStories },
+    { label: "Topics", value: stats.categories },
     { label: "Active contributors", value: stats.activeContributors },
-    { label: "Videos", value: stats.videos },
+    { label: "Published videos", value: stats.videos },
   ];
 
   return (

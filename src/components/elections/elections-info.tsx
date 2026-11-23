@@ -39,26 +39,16 @@ const LEGEND = [
     swatch:
       "border border-border bg-[repeating-linear-gradient(135deg,var(--color-uncalled)_0_4px,var(--color-paper)_4px_7px)]",
   },
-  { label: "Historical party group 1 (pre-1857)", swatch: "bg-hist-a" },
-  { label: "Historical party group 2 (pre-1857)", swatch: "bg-hist-b" },
 ];
 
 const LINKS = [
   {
-    href: "https://dataslapper.com/visualizations/party-control-white-house-senate-house/",
-    label: "Historical Congress table",
-  },
-  {
     href: "https://history.house.gov/Institution/Party-Divisions/Party-Divisions/",
-    label: "House Historian",
+    label: "S02 US House Historian: Party Divisions",
   },
   {
-    href: "https://www.senate.gov/about/parties-leadership/party-division.shtml",
-    label: "Senate Historical Office",
-  },
-  {
-    href: "https://www.nga.org/wp-content/uploads/2019/03/Governors-Affiliations-1900-2019.pdf",
-    label: "National Governors Association",
+    href: "https://www.senate.gov/pagelayout/history/one_item_and_teasers/partydiv.htm",
+    label: "S03 US Senate: Party Division",
   },
 ];
 
@@ -112,16 +102,18 @@ export function ElectionsInfo() {
             ))}
           </ul>
           <p>
-            Congressional party seats for 1788–2024 are derived from a compiled 119-Congress table
-            that cites the U.S. House Historian and Senate Historical Office. The 1900–2018
-            governors series uses the National Governors Association&apos;s following-year annual
-            totals. 2026 remains a dated provisional snapshot, not a live feed.
+            Coverage: 2022 House (118th Congress) and 2024 House (119th Congress), initial election
+            results; 119th Senate (2025–2027), party composition. Sources checked 17 November 2026.
+            House totals: 435 voting seats. Senate: 45 Democrats + 53 Republicans + 2 independents =
+            100; the independents caucus with Democrats, and they are not added twice.
           </p>
           <p>
-            Historical party names are displayed as recorded for their periods. For the very early
-            Congresses, faction labels were fluid and Senate seating dates can differ from the
-            House&apos;s initial election totals. Do not read the party labels or colours as modern
-            ideological equivalents.
+            Limitations: these are historical result totals, not a live roll of sitting members. The
+            Senate record is a Congress composition record, not &ldquo;100 seats won in the 2024
+            election&rdquo;; most Senate seats were not contested that year. Unresolved seats: none
+            in these records. 2026 results and governor figures are unavailable until sourced.
+            Earlier House party labels will remain historical rather than being forced into today&apos;s
+            Democratic and Republican categories.
           </p>
           <p className="flex flex-wrap gap-x-3 gap-y-1">
             {LINKS.map((link) => (
@@ -140,7 +132,7 @@ export function ElectionsInfo() {
           <p className={clsx("font-mono text-xs", problems.length ? "text-rep" : "text-primary")}>
             {problems.length
               ? `Data check: ${problems.length} problem(s). ${problems.join("; ")}`
-              : "Data check passed: seats add up to each chamber's size, Senate races won match races held, every uncalled seat is listed, and every record has a source."}
+              : "Data check passed: seats add up to each chamber's size and every record has a source."}
           </p>
         </div>
       </details>

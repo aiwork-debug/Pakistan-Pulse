@@ -74,7 +74,7 @@ export function demoOldestPosts(limit: number): PostSummary[] {
 export function demoListPublished(options: {
   categorySlug?: string;
   q?: string;
-  sort?: "newest" | "oldest";
+  sort?: "newest" | "updated" | "oldest" | "title";
   page?: number;
   pageSize?: number;
 }): Paginated<PostSummary> {
@@ -96,6 +96,8 @@ export function demoListPublished(options: {
     return true;
   });
   if (options.sort === "oldest") items = items.reverse();
+  if (options.sort === "updated") items = [...items].sort((a, b) => time(b.updatedAt) - time(a.updatedAt));
+  if (options.sort === "title") items = [...items].sort((a, b) => a.title.localeCompare(b.title));
 
   return {
     items: items.slice((page - 1) * pageSize, page * pageSize).map(demoToSummary),

@@ -7,6 +7,7 @@ import {
   CHAMBERS,
   CHAMBER_NAMES,
   LATEST_YEAR,
+  UNAVAILABLE_LABEL,
   getRecord,
   majorityOf,
   seats,
@@ -70,22 +71,43 @@ export function LatestResults({ detailed }: LatestResultsProps) {
       <div>
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="latest-title" className="font-serif text-3xl font-bold text-ink">
-            {LATEST_YEAR} midterm results
+            Verified records: {LATEST_YEAR} election
           </h2>
-          <StatusPill tone="provisional">
-            Provisional · race calls as of <time dateTime="2026-11-05">5 Nov 2026</time>
+          <StatusPill tone="final">
+            Sources checked <time dateTime="2026-11-17">17 Nov 2026</time>
           </StatusPill>
         </div>
         <p className="mt-2 max-w-3xl text-base leading-7 text-muted">
-          Counting continues. Uncalled seats are shown in grey stripes and are not counted as gains
-          or losses.
+          Each record identifies its year, chamber, counting basis and source. Missing data are shown
+          as unavailable, not as zero. Verified results for 2026 and for governors have not yet been
+          added.
         </p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         {CHAMBERS.map((chamber) => {
           const record = getRecord(chamber, LATEST_YEAR);
-          if (!record) return null;
+          if (!record) {
+            return (
+              <article
+                key={chamber}
+                aria-labelledby={`latest-${chamber}`}
+                className="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-paper p-5"
+              >
+                <h3 id={`latest-${chamber}`} className="text-xl font-bold text-ink">
+                  {CHAMBER_NAMES[chamber]}
+                </h3>
+                <div className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-surface px-4 py-6 text-center">
+                  <strong className="text-base text-ink">{UNAVAILABLE_LABEL}</strong>
+                  {chamber === "gov" ? (
+                    <span className="text-xs leading-5 text-muted">
+                      Governor contests are state elections, not federal elections.
+                    </span>
+                  ) : null}
+                </div>
+              </article>
+            );
+          }
           const middle = [
             { label: "Independents", value: seats(record, "I"), tone: "text-ink" },
             { label: "Other", value: seats(record, "O"), tone: "text-ink" },

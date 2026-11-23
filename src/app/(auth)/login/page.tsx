@@ -29,7 +29,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h1 className="font-serif text-3xl font-bold text-ink">Sign in</h1>
-        <p className="text-sm text-muted">For Pulse newsroom staff. Readers do not need an account.</p>
+        <p className="text-sm text-muted">For WaningDay contributors and editors. Readers do not need an account.</p>
       </div>
 
       {notice === "admin-only" ? (

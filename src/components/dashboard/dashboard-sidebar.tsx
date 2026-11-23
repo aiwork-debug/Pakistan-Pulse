@@ -32,8 +32,8 @@ const NAV: Record<DashboardArea, NavItem[]> = {
   ],
   admin: [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-    { href: "/dashboard/posts", label: "My posts", icon: FileText },
-    { href: "/dashboard/media", label: "Media", icon: ImageIcon },
+    { href: "/dashboard/posts", label: "My work", icon: FileText },
+    { href: "/dashboard/media", label: "Media library", icon: ImageIcon },
     { href: "/account/profile", label: "Profile", icon: User },
   ],
   superadmin: [

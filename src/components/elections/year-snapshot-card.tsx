@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { CHAMBER_NAMES, getRecord, partyLabel, seats } from "@/lib/elections/data";
+import { CHAMBER_NAMES, UNAVAILABLE_LABEL, getRecord, partyLabel, seats } from "@/lib/elections/data";
 import type { ChamberKey } from "@/lib/elections/types";
 import { SeatBar } from "@/components/elections/seat-bar";
 
@@ -21,9 +21,11 @@ export function YearSnapshotCard({ chamber, year }: YearSnapshotCardProps) {
       >
         <h3 className="text-lg font-bold text-ink">{name}</h3>
         <div className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-surface px-4 py-6 text-center">
-          <strong className="text-base text-ink">Party totals not yet loaded</strong>
+          <strong className="text-base text-ink">{UNAVAILABLE_LABEL}</strong>
           <span className="text-xs leading-5 text-muted">
-            For this year, published aggregate seat records are still awaiting review.
+            {chamber === "gov"
+              ? "Governor contests are state elections, not federal elections. Figures will be added once sourced."
+              : "Records for this year are awaiting source review. Missing data are not shown as zero."}
           </span>
         </div>
       </article>
@@ -54,9 +56,7 @@ export function YearSnapshotCard({ chamber, year }: YearSnapshotCardProps) {
 
   const period = record.historicalCompiled
     ? `${record.comparisonEra} · ${record.asOf}`
-    : record.governorAnnualSnapshot
-      ? record.asOf
-      : null;
+    : record.asOf ?? null;
 
   return (
     <article

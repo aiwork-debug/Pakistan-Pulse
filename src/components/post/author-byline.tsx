@@ -43,7 +43,7 @@ export function AuthorByline({ author, publishedAt, updatedAt, readMinutes }: Au
           >
             {author.displayName}
           </Link>
-          <span className="text-sm text-muted">Pulse newsroom</span>
+          <span className="text-sm text-muted">WaningDay</span>
         </div>
       </div>
       <div className="flex flex-col text-sm text-muted sm:items-end">

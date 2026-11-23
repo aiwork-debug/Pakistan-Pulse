@@ -8,24 +8,24 @@ import { LatestResults } from "@/components/elections/latest-results";
 import { YearExplorer } from "@/components/elections/year-explorer";
 import { focusRing } from "@/lib/ui";
 
-type ViewMode = "simplest" | "simple" | "detailed";
+type ViewMode = "overview" | "compare" | "sources";
 
 const VIEWS: { value: ViewMode; label: string }[] = [
-  { value: "simplest", label: "Simplest view" },
-  { value: "simple", label: "Simple view" },
-  { value: "detailed", label: "Detailed view" },
+  { value: "overview", label: "Overview" },
+  { value: "compare", label: "Compare" },
+  { value: "sources", label: "Sources & Method" },
 ];
 
 const HINTS: Record<ViewMode, string> = {
-  simplest: "Pick any election year since 1788 to see the party balance.",
-  simple: "Latest results and comparisons between elections.",
-  detailed: "Adds seats contested, flips, independents, outstanding races and sources.",
+  overview: "Totals and counting basis for each verified record.",
+  compare: "The same measure in each year. Missing records stay unavailable.",
+  sources: "Source title, URL, access date, unresolved seats and coverage limitations.",
 };
 
-/** Balance of Power: switch between the year explorer and the latest-results and compare views. */
+/** Balance of Power: Overview (totals and basis), Compare (same measure each year), Sources & Method. */
 export function ElectionsExplorer() {
-  const [view, setView] = useState<ViewMode>("simplest");
-  const detailed = view === "detailed";
+  const [view, setView] = useState<ViewMode>("overview");
+  const detailed = view === "sources";
 
   return (
     <div className="flex flex-col gap-16 lg:gap-20">
@@ -56,15 +56,14 @@ export function ElectionsExplorer() {
         </p>
       </div>
 
-      {view === "simplest" ? (
-        <YearExplorer />
-      ) : (
+      {view === "overview" ? <YearExplorer /> : null}
+      {view === "compare" ? <CompareElections detailed={false} /> : null}
+      {view === "sources" ? (
         <>
           <LatestResults detailed={detailed} />
-          <CompareElections detailed={detailed} />
           <ElectionsInfo />
         </>
-      )}
+      ) : null}
     </div>
   );
 }

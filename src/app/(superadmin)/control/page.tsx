@@ -21,7 +21,7 @@ export default async function ControlPage() {
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-2">
         <h1 className="font-sans text-2xl font-semibold text-ink">Overview</h1>
-        <p className="text-sm text-muted">Admins and publishing across Pulse. Admins publish their own stories directly.</p>
+        <p className="text-sm text-muted">Accounts and publishing across WaningDay. Only actual contributors receive accounts, and only actual authors receive bylines.</p>
       </header>
 
       <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

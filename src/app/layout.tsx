@@ -21,12 +21,12 @@ const sourceSerif = Source_Serif_4({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Pulse | Independent News",
-    template: "%s | Pulse",
+    default: "WaningDay | Evidence. Context. Perspective.",
+    template: "%s | WaningDay",
   },
   description:
-    "Pulse is an independent platform for news and long-form reporting on the economy, cities, technology, environment, education, and sport.",
-  applicationName: "Pulse",
+    "WaningDay explores history, public affairs and the ideas that shape societies through evidence-led analysis, documentary storytelling and accessible records.",
+  applicationName: "WaningDay",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

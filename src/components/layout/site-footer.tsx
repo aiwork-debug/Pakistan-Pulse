@@ -1,33 +1,35 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import { BrandMark } from "@/components/layout/brand-mark";
-import type { Category } from "@/lib/types";
-import { buttonPrimary, focusRing, inputBase, underlineGrow } from "@/lib/ui";
+import { focusRing, underlineGrow } from "@/lib/ui";
 
-type SiteFooterProps = {
-  categories: Category[];
-};
+/*
+ * Footer public copy from the WaningDay handover (section 03). Only working links are
+ * published. The column is not called "Company" until the operating identity is settled,
+ * and no newsletter block is shown until subscriptions, consent records, unsubscribe and
+ * delivery work.
+ */
 
 const EXPLORE_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/news", label: "News" },
-  { href: "/videos", label: "Videos" },
+  { href: "/news", label: "Analysis & Records" },
+  { href: "/videos", label: "Watch" },
+  { href: "/categories", label: "Topics" },
+  { href: "/admins", label: "Profiles" },
   { href: "/elections", label: "US Elections" },
-  { href: "/categories", label: "Categories" },
 ];
 
-const COMPANY_LINKS = [
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-  { href: "/policies/editorial", label: "Policies" },
-];
-
-const POLICY_LINKS = [
-  { href: "/policies/editorial", label: "Editorial" },
+const ABOUT_LINKS = [
+  { href: "/about", label: "Our purpose" },
+  { href: "/policies/editorial", label: "Editorial standards" },
   { href: "/policies/corrections", label: "Corrections" },
+  { href: "/contact", label: "Contact" },
+];
+
+const SITE_LINKS = [
   { href: "/policies/privacy", label: "Privacy" },
-  { href: "/policies/terms", label: "Terms" },
-  { href: "/policies/cookies", label: "Cookies" },
+  { href: "/policies/terms", label: "Terms of use" },
+  { href: "/policies/cookies", label: "Cookies & choices" },
+  { href: "/policies/accessibility", label: "Accessibility" },
 ];
 
 const linkClass = clsx("rounded-sm text-sm text-muted hover:text-primary", underlineGrow, focusRing);
@@ -51,72 +53,32 @@ function LinkColumn({ id, title, links }: { id: string; title: string; links: { 
   );
 }
 
-export function SiteFooter({ categories }: SiteFooterProps) {
+export function SiteFooter() {
+  const year = new Date().getUTCFullYear();
+
   return (
     <footer className="border-t border-border bg-paper py-16">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-5">
             <BrandMark size="sm" />
+            <p className="text-sm font-semibold text-ink">Evidence. Context. Perspective.</p>
             <p className="max-w-sm text-sm leading-6 text-muted">
-              Independent news and long-form reporting on the economy, cities, technology,
-              environment, education, and sport.
+              WaningDay explores history, public affairs and the ideas that shape societies through
+              evidence-led analysis, documentary storytelling and accessible records.
             </p>
-            {/* No action yet. method="dialog" outside a <dialog> makes submitting a no-op. */}
-            <form method="dialog" className="flex max-w-sm flex-col gap-2">
-              <label htmlFor="footer-newsletter-email" className="text-sm font-semibold text-ink">
-                Newsletter
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="footer-newsletter-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  aria-describedby="footer-newsletter-note"
-                  className={clsx(inputBase, "h-10 border-border text-sm")}
-                />
-                <button
-                  type="button"
-                  aria-disabled="true"
-                  aria-describedby="footer-newsletter-note"
-                  className={clsx(buttonPrimary, "h-10 px-4")}
-                >
-                  Subscribe
-                </button>
-              </div>
-              <p id="footer-newsletter-note" className="text-sm text-muted">
-                Subscriptions open soon.
-              </p>
-            </form>
           </div>
 
           <LinkColumn id="footer-explore" title="Explore" links={EXPLORE_LINKS} />
-          <LinkColumn
-            id="footer-categories"
-            title="Categories"
-            links={categories.filter((category) => !category.parentId).map((category) => ({
-              href: `/news?category=${category.slug}`,
-              label: category.name,
-            }))}
-          />
-          <LinkColumn id="footer-company" title="Company" links={COMPANY_LINKS} />
+          <LinkColumn id="footer-about" title="About WaningDay" links={ABOUT_LINKS} />
+          <LinkColumn id="footer-site" title="Site information" links={SITE_LINKS} />
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-border pt-8 text-sm text-muted md:flex-row md:items-center md:justify-between">
-          <p>© 2026 Pulse. All rights reserved.</p>
-          <nav aria-label="Policies">
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
-              {POLICY_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className={linkClass}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <div className="mt-12 border-t border-border pt-8 text-sm text-muted">
+          <p>
+            © {year} WaningDay. Original content and third-party materials are subject to their
+            respective rights and licences.
+          </p>
         </div>
       </div>
     </footer>

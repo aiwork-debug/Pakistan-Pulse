@@ -36,7 +36,8 @@ const PUBLISHED = "PUBLISHED";
 /** The parent of a story's category, joined a second time under its own name. */
 const parentCategories = alias(categories, "parent_categories");
 
-export type SortOrder = "newest" | "oldest";
+/** Recently published | Recently updated | Oldest first | Title A-Z (publication date, never event date). */
+export type SortOrder = "newest" | "updated" | "oldest" | "title";
 
 const summaryColumns = {
   id: posts.id,
@@ -203,7 +204,11 @@ export async function listPublishedPosts(options: {
   const order =
     options.sort === "oldest"
       ? [asc(posts.publishedAt), asc(posts.id)]
-      : [desc(posts.publishedAt), desc(posts.id)];
+      : options.sort === "updated"
+        ? [desc(posts.updatedAt), desc(posts.id)]
+        : options.sort === "title"
+          ? [asc(posts.title), asc(posts.id)]
+          : [desc(posts.publishedAt), desc(posts.id)];
 
   return withRls(null, async (tx) => {
     const [{ value: total }] = await tx

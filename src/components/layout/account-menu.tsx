@@ -85,7 +85,7 @@ export function AccountMenu({ session }: AccountMenuProps) {
           <li>
             <Link href={dashboardHrefFor(session.role)} className={itemClass} onClick={() => setOpen(false)}>
               <LayoutDashboard aria-hidden="true" className="size-4 text-muted" />
-              My dashboard
+              Workspace
             </Link>
           </li>
           <li>

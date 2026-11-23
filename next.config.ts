@@ -22,6 +22,16 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
     ],
   },
+  // The WaningDay handover's suggested routes, mapped to the existing pages.
+  async redirects() {
+    return [
+      { source: "/analysis", destination: "/news", permanent: false },
+      { source: "/watch", destination: "/videos", permanent: false },
+      { source: "/topics", destination: "/categories", permanent: false },
+      { source: "/profiles", destination: "/admins", permanent: false },
+      { source: "/us-elections", destination: "/elections", permanent: false },
+    ];
+  },
   experimental: {
     serverActions: {
       // Image uploads go through a server action and may be up to 5 MB.

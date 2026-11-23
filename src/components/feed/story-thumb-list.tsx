@@ -3,6 +3,7 @@
 import { clsx } from "clsx";
 import { Expand } from "lucide-react";
 import { useState } from "react";
+import { StoryHoverPanel } from "@/components/feed/story-hover-panel";
 import { StoryPreviewDialog } from "@/components/feed/story-preview-dialog";
 import { CoverImage } from "@/components/ui/cover-image";
 import { formatDayTime } from "@/lib/format";
@@ -15,37 +16,39 @@ type StoryThumbListProps = {
 
 /**
  * Sidebar-style column of top stories: a small thumbnail with the headline beside it.
- * Pressing a row opens the story in a popup preview instead of leaving the page.
+ * Hovering a row (mouse, large screens) opens a story popup beside it, like the video cards;
+ * pressing a row opens the full popup preview instead of leaving the page.
+ * Kept compact so the whole hero fits on one screen at 100% zoom.
  */
 export function StoryThumbList({ posts }: StoryThumbListProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const openPost = openIndex === null ? null : posts[openIndex];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between border-b-2 border-ink pb-3">
-        <h2 className="font-serif text-2xl font-bold text-ink">Top stories</h2>
-        <span className="text-xs text-muted">Tap a story to preview</span>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between border-b-2 border-ink pb-2">
+        <h2 className="font-serif text-2xl font-bold text-ink">Featured</h2>
+        <span className="text-xs text-muted">Tap an item to preview</span>
       </div>
 
       <ol className="flex flex-col divide-y divide-border">
         {posts.map((post, index) => (
-          <li key={post.id}>
+          <li key={post.id} className="group relative pointer-fine:hover:z-30">
             <button
               type="button"
               aria-haspopup="dialog"
               onClick={() => setOpenIndex(index)}
               className={clsx(
-                "group flex w-full items-center gap-4 rounded-lg py-3 text-left hover:bg-surface motion-safe:transition-colors",
+                "flex w-full items-center gap-3 rounded-lg py-2.5 text-left hover:bg-surface motion-safe:transition-colors",
                 focusRing,
               )}
             >
-              <span className="relative w-28 shrink-0 overflow-hidden rounded-md sm:w-32">
+              <span className="relative w-24 shrink-0 overflow-hidden rounded-md">
                 <CoverImage
                   src={post.coverImageUrl}
                   alt=""
                   gradient={post.coverGradient}
-                  sizes="128px"
+                  sizes="96px"
                   priority={index === 0}
                   className="aspect-[4/3]"
                   imageClassName="motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-110"
@@ -58,14 +61,14 @@ export function StoryThumbList({ posts }: StoryThumbListProps) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-paper font-serif text-xs font-bold text-ink"
+                  className="absolute top-1 left-1 flex size-5 items-center justify-center rounded-full bg-paper font-serif text-[11px] font-bold text-ink"
                 >
                   {index + 1}
                 </span>
               </span>
-              <span className="flex min-w-0 flex-col gap-1.5">
+              <span className="flex min-w-0 flex-col gap-1">
                 {post.category ? <span className={clsx(kicker, "text-[10px]")}>{post.category.name}</span> : null}
-                <span className="line-clamp-2 font-serif text-base leading-snug font-semibold text-ink group-hover:text-primary sm:text-lg">
+                <span className="line-clamp-2 font-serif text-base leading-snug font-semibold text-ink group-hover:text-primary">
                   {post.title}
                 </span>
                 {post.publishedAt ? (
@@ -75,6 +78,8 @@ export function StoryThumbList({ posts }: StoryThumbListProps) {
                 ) : null}
               </span>
             </button>
+            {/* Hidden while the full preview dialog is open, so it doesn't sit over it. */}
+            {openIndex === null ? <StoryHoverPanel post={post} placement="side" /> : null}
           </li>
         ))}
       </ol>

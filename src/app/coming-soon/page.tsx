@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Newspaper, ShieldCheck, Users } from "lucide-react";
+import { BookOpenText, Clock3, FileSearch } from "lucide-react";
 import { SiteGateForm } from "@/components/coming-soon/site-gate-form";
 import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = {
-  title: { absolute: "Pulse | Coming soon" },
-  description: "Pulse, an independent news platform, is launching soon.",
+  title: { absolute: "WaningDay | Coming soon" },
+  description: "WaningDay, an independent research and publishing project, is launching soon.",
   robots: { index: false, follow: false },
 };
 
@@ -14,9 +14,9 @@ type ComingSoonPageProps = {
 };
 
 const highlights = [
-  { icon: Newspaper, label: "Independent reporting" },
-  { icon: Users, label: "Journalists you know" },
-  { icon: ShieldCheck, label: "Checked before it's published" },
+  { icon: FileSearch, label: "Evidence" },
+  { icon: Clock3, label: "Context" },
+  { icon: BookOpenText, label: "Perspective" },
 ] as const;
 
 /** Pre-launch page. The middleware sends every visitor here until they enter the team password. */
@@ -35,15 +35,7 @@ export default async function ComingSoonPage({ searchParams }: ComingSoonPagePro
       </div>
 
       <header className="mx-auto flex w-full max-w-[1280px] items-center px-4 py-6 sm:px-6 lg:px-8">
-        <span className="inline-flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="flex size-9 items-center justify-center rounded-md bg-primary font-serif text-xl font-bold text-paper ring-1 ring-paper/20"
-          >
-            P
-          </span>
-          <span className="font-serif text-2xl font-bold tracking-tight">Pulse</span>
-        </span>
+        <span className="font-serif text-2xl font-bold tracking-tight">WaningDay</span>
       </header>
 
       <main
@@ -59,11 +51,12 @@ export default async function ComingSoonPage({ searchParams }: ComingSoonPagePro
             Coming soon
           </span>
           <h1 className="font-serif text-4xl leading-[1.1] font-bold text-balance sm:text-5xl lg:text-6xl">
-            Independent news, launching soon.
+            Understand the events. Examine the evidence.
           </h1>
           <p className="max-w-xl text-lg leading-8 text-paper/75">
-            Pulse is getting ready to bring you reporting that stays close to the story. We&apos;re putting
-            the finishing touches in place and will be live shortly.
+            WaningDay connects history, public affairs and original ideas through research,
+            documentary analysis and records you can explore for yourself. The site is being prepared
+            for launch.
           </p>
           <ul className="flex flex-wrap gap-3">
             {highlights.map(({ icon: Icon, label }) => (
@@ -94,7 +87,8 @@ export default async function ComingSoonPage({ searchParams }: ComingSoonPagePro
       </main>
 
       <footer className="mx-auto w-full max-w-[1280px] px-4 py-6 text-sm text-paper/60 sm:px-6 lg:px-8">
-        © 2026 Pulse. All rights reserved.
+        © {new Date().getUTCFullYear()} WaningDay. Original content and third-party materials are
+        subject to their respective rights and licences.
       </footer>
     </div>
   );

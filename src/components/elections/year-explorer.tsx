@@ -11,6 +11,7 @@ import {
   ELECTION_INDEX,
   INDEX_SOURCE,
   LATEST_YEAR,
+  UNAVAILABLE_LABEL,
   coverageOf,
   electionTypeLabel,
   getRecord,
@@ -39,7 +40,7 @@ const pillClass = (pressed: boolean) =>
     focusRing,
   );
 
-/** Simplest view: pick any federal election year since 1788 and see Senate, House and governor totals. */
+/** Overview: pick a covered election year and see the verified totals and their counting basis. */
 export function YearExplorer() {
   const [year, setYear] = useState(LATEST_YEAR);
   const [filter, setFilter] = useState<TypeFilter>("all");
@@ -78,17 +79,17 @@ export function YearExplorer() {
   );
   const status: { tone: StatusTone; label: string } =
     coverage === 0
-      ? { tone: "pending", label: "Party results pending" }
+      ? { tone: "pending", label: UNAVAILABLE_LABEL }
       : provisional
         ? { tone: "provisional", label: "Provisional snapshot" }
-        : { tone: "historical", label: "Historical results" };
+        : { tone: "final", label: "Verified records" };
 
   const note =
     coverage === 0
-      ? "This is a historical election-year entry, not a published result. No party seat totals have been added for this selected year."
+      ? "No verified party totals have been added for this year. Missing data are shown as unavailable, not as zero."
       : provisional
-        ? "Party totals are a provisional 2026 snapshot, not certified final results. Senate caucus counts include aligned independents."
-        : `These are party compositions after the selected federal election, not the number of individual races won. Congress data: compiled official historical party-division tables; governors: NGA annual counts (where available).${selected < 1856 ? " Party names are historical, not modern Democrats and Republicans." : ""}`;
+        ? "Party totals are a provisional snapshot, not certified final results."
+        : "House: initial election results for the Congress that followed (US House Historian). Senate: party composition of the 119th Congress (US Senate), not seats won in one election. These are historical totals, not a live roll of sitting members.";
 
   function step(direction: -1 | 1) {
     const next = years[position + direction];
@@ -100,7 +101,7 @@ export function YearExplorer() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-[0.18em] text-muted uppercase">
-            Total party representation · historical snapshot
+            Balance of power · verified records
           </p>
           <h2
             id="year-title"
@@ -128,24 +129,22 @@ export function YearExplorer() {
             >
               {coverage === 0 ? (
                 <>
-                  <strong className="text-ink">
-                    {entry?.label} is in the US election calendar.
-                  </strong>{" "}
-                  This election year has no seat totals in the linked historical compilation. Data
-                  will be added only after source review.{" "}
+                  <strong className="text-ink">{UNAVAILABLE_LABEL} for {entry?.label}.</strong>{" "}
+                  Results will be added only after source review. Earlier unverified figures for this
+                  year have been withdrawn.{" "}
                   <a
                     href={INDEX_SOURCE}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={textLink}
                   >
-                    See the year index
+                    US House Historian: Party Divisions
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                   .
                 </>
               ) : (
-                `${entry?.label} currently has party seat totals for ${coverage} of 3 categories. Missing categories are labelled "Party totals not yet loaded".`
+                `${entry?.label} has verified totals for ${coverage} of 3 categories. Missing categories are labelled "${UNAVAILABLE_LABEL}".`
               )}
             </div>
           ) : null}
@@ -175,7 +174,7 @@ export function YearExplorer() {
               {years.map((y) => (
                 <option key={y} value={y}>
                   {ELECTION_BY_YEAR[y]?.label} · {electionTypeLabel(y)} ·{" "}
-                  {coverageOf(y) ? "Totals loaded" : "Pending"}
+                  {coverageOf(y) ? "Verified records" : UNAVAILABLE_LABEL}
                 </option>
               ))}
             </select>
@@ -198,13 +197,13 @@ export function YearExplorer() {
           <div
             ref={scrollerRef}
             role="group"
-            aria-label="Federal election years; seat-result availability is shown beneath each year"
+            aria-label="Election years; verified-record availability is shown beneath each year"
             className="flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto overscroll-x-contain rounded-lg bg-paper p-2"
           >
             {years.map((y) => {
               const loaded = coverageOf(y);
               const availability =
-                loaded === 3 ? "Totals loaded" : loaded ? "Partial totals" : "Totals pending";
+                loaded === 3 ? "All verified" : loaded ? "Partly verified" : "Not yet added";
               const pressed = y === selected;
               return (
                 <button
@@ -270,13 +269,14 @@ export function YearExplorer() {
             onClick={() => setCompleteOnly((value) => !value)}
             className={clsx(pillClass(completeOnly), !completeOnly && "border-dashed")}
           >
-            Only complete years (3 results)
+            Only years with all 3 records
           </button>
         </div>
 
         <p className="text-center text-xs font-semibold text-muted">
-          {ELECTION_INDEX.length} federal cycles indexed · {FULLY_LOADED} with all 3 seat totals
-          loaded · {PARTLY_LOADED} partially loaded · years before 1900 have no governor totals
+          {ELECTION_INDEX.length} years listed · {FULLY_LOADED} with all 3 verified records ·{" "}
+          {PARTLY_LOADED} partly verified · governor figures not yet added · no complete historical
+          coverage is implied
         </p>
       </nav>
     </section>

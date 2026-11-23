@@ -41,7 +41,7 @@ export function CoverImage({ src, alt, gradient, className, imageClassName, size
           <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,var(--color-paper)_0,var(--color-paper)_1px,transparent_1px,transparent_14px)] opacity-[0.07]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_15%,var(--color-paper)_0,transparent_50%)] opacity-15" />
           <span className="absolute bottom-3 left-4 font-serif text-sm font-bold tracking-[0.2em] text-paper/70 uppercase">
-            Pulse
+            WaningDay
           </span>
         </div>
       )}

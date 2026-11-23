@@ -20,7 +20,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Link href="/" className={clsx("mt-8 rounded-sm text-sm font-medium text-muted hover:text-primary", focusRing)}>
-        Back to Pulse home
+        Back to WaningDay home
       </Link>
     </div>
   );

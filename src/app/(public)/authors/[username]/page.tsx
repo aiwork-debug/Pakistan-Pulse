@@ -44,7 +44,7 @@ export async function generateMetadata({ params, searchParams }: AuthorPageProps
   const filtered = Boolean(first(query.tab) || first(query.topic));
   return {
     title: author.displayName,
-    description: author.bio || `Stories by ${author.displayName} at Pulse.`,
+    description: author.bio || `Work by ${author.displayName} at WaningDay.`,
     openGraph: { type: "profile", title: author.displayName, description: author.bio },
     // Tab and topic views are variations of the same page.
     alternates: { canonical: `/authors/${author.username}` },
@@ -102,10 +102,10 @@ export default async function AuthorPage({ params, searchParams }: AuthorPagePro
     name: author.displayName,
     description: author.bio,
     url: absoluteUrl(`/authors/${author.username}`),
-    worksFor: { "@type": "Organization", name: "Pulse" },
+    worksFor: { "@type": "Organization", name: "WaningDay" },
   };
 
-  const role = `${roleLabel(author.role)}, Pulse newsroom`;
+  const role = `${roleLabel(author.role)}, WaningDay`;
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8 lg:py-12">

@@ -13,7 +13,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   return (
     <main id="main-content" className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
       <meta name="robots" content="noindex, nofollow" />
-      <title>Something went wrong | Pulse</title>
+      <title>Something went wrong | WaningDay</title>
       <ErrorState
         title="Something went wrong"
         description="We hit an unexpected problem loading this page. Please try again."

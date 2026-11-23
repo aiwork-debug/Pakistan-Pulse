@@ -12,15 +12,22 @@ import { dashboardHrefFor } from "@/lib/can";
 import type { Session } from "@/lib/session";
 import { buttonSecondary, focusRing, underlineGrow } from "@/lib/ui";
 
+/*
+ * WaningDay main navigation: Home | Analysis & Records | Watch | Topics | Profiles | About,
+ * with US Elections as a featured link while the module is prominent. Contact sits in the
+ * footer. The handover's suggested routes (/analysis, /watch, /topics, /profiles,
+ * /us-elections) redirect to these existing routes (see next.config.ts).
+ */
 const NAV_LINKS: NavLink[] = [
   { href: "/", label: "Home" },
-  { href: "/news", label: "News" },
-  { href: "/videos", label: "Videos" },
+  { href: "/news", label: "Analysis & Records" },
+  { href: "/videos", label: "Watch" },
   { href: "/elections", label: "US Elections" },
-  { href: "/categories", label: "Categories" },
-  { href: "/admins", label: "Admins" },
+  { href: "/categories", label: "Topics" },
+  { href: "/admins", label: "Profiles" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  // Search stays a clearly labelled control; it opens the Analysis & Records search.
+  { href: "/news#news-search", label: "Search" },
 ];
 
 const MOBILE_PANEL_ID = "mobile-nav-panel";
@@ -98,7 +105,7 @@ export function SiteNavbar({ session }: SiteNavbarProps) {
                 href={dashboardHrefFor(session.role)}
                 className={clsx("rounded-sm text-sm font-semibold text-ink hover:text-primary", underlineGrow, focusRing)}
               >
-                Dashboard
+                Workspace
               </Link>
               <AccountMenu session={session} />
             </div>

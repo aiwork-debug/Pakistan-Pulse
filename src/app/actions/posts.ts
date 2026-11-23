@@ -67,7 +67,7 @@ function storageUrlPrefix(): string | null {
 /** Bundled dummy photos in public/demo/, accepted only while the app runs in demo mode. */
 const DEMO_SEED_PHOTO_PREFIX = "/demo/";
 
-/** True when an image URL points at the Pulse media library (or a demo photo in demo mode). */
+/** True when an image URL points at the WaningDay media library (or a demo photo in demo mode). */
 function isOwnMediaUrl(url: string): boolean {
   const prefix = storageUrlPrefix();
   if (prefix && url.startsWith(prefix)) return true;
@@ -86,7 +86,7 @@ function toStoredBlock(block: BlockInput, index: number, errors: FieldErrors): B
     case "image": {
       const url = block.url.trim();
       if (url && !isOwnMediaUrl(url)) {
-        errors[`blocks.${index}`] = "Images must be uploaded to the Pulse media library.";
+        errors[`blocks.${index}`] = "Images must be uploaded to the WaningDay media library.";
       }
       return { type: "image", url, alt: stripTags(block.alt), caption: stripTags(block.caption) };
     }
@@ -103,7 +103,7 @@ function toStoredBlock(block: BlockInput, index: number, errors: FieldErrors): B
     case "video": {
       const poster = block.poster.trim();
       if (poster && !isOwnMediaUrl(poster)) {
-        errors[`blocks.${index}`] = "Poster images must come from the Pulse media library.";
+        errors[`blocks.${index}`] = "Poster images must come from the WaningDay media library.";
       }
       return { type: "video", src: block.src.trim(), poster, title: stripTags(block.title) };
     }
@@ -149,7 +149,7 @@ export async function savePostAction(
   const fieldErrors = intent === "publish" ? validateForPublish(input) : validateDraft(input);
   if (input.categoryId && !isUuid(input.categoryId)) fieldErrors.categoryId = "Choose a category.";
   if (input.coverImageUrl && !isOwnMediaUrl(input.coverImageUrl)) {
-    fieldErrors.coverImageUrl = "The cover image must be uploaded to the Pulse media library.";
+    fieldErrors.coverImageUrl = "The cover image must be uploaded to the WaningDay media library.";
   }
   const storedBlocks = input.blocks.map((block, index) => toStoredBlock(block, index, fieldErrors));
   if (Object.keys(fieldErrors).length > 0) {

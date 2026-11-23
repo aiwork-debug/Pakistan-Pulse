@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { EMPTY_TOPIC_MESSAGE } from "@/lib/content/topics";
 import type { CategoryNode } from "@/lib/types";
 import { focusRing } from "@/lib/ui";
 
@@ -46,7 +47,9 @@ export function CategoryGrid({ categories, headingLevel = "h3" }: CategoryGridPr
             ) : null}
             <p className="flex items-center justify-between text-sm font-semibold text-primary">
               <span>
-                {category.postCount} published {category.postCount === 1 ? "story" : "stories"}
+                {category.postCount > 0
+                  ? `${category.postCount} published ${category.postCount === 1 ? "item" : "items"}`
+                  : EMPTY_TOPIC_MESSAGE}
               </span>
               <ArrowRight
                 aria-hidden="true"

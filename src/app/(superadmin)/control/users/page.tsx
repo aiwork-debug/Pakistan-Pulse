@@ -38,7 +38,7 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
         <h1 className="font-sans text-2xl font-semibold text-ink">Users</h1>
-        <p className="text-sm text-muted">Reader accounts. Readers do not need accounts to read Pulse, so this list is usually empty.</p>
+        <p className="text-sm text-muted">Reader accounts. Readers do not need accounts to read WaningDay, so this list is usually empty.</p>
       </header>
 
       <ReadOnlyBanner>Read-only view. User accounts can only be viewed here.</ReadOnlyBanner>
@@ -67,7 +67,7 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
         <EmptyState
           icon={Users}
           title={q ? "No readers match that search" : "No reader accounts"}
-          description="Readers browse Pulse without signing in. Staff accounts are managed on the Overview page."
+          description="Readers browse WaningDay without signing in. Staff accounts are managed on the Overview page."
         />
       ) : (
         <>

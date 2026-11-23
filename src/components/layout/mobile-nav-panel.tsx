@@ -50,7 +50,7 @@ export function MobileNavPanel({
 
   const extraLinks: NavLink[] = session
     ? [
-        { href: dashboardHrefFor(session.role), label: "My dashboard" },
+        { href: dashboardHrefFor(session.role), label: "Workspace" },
         { href: "/account/profile", label: "Profile" },
       ]
     : [];

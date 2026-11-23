@@ -36,7 +36,7 @@ export function ChannelHeader({ author, role, stats, topics = [] }: ChannelHeade
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,var(--color-paper)_0,transparent_45%)] opacity-15" />
         <p className="absolute right-6 bottom-4 font-serif text-sm font-semibold tracking-[0.2em] text-paper/80 uppercase">
-          Pulse newsroom
+          WaningDay
         </p>
       </div>
 

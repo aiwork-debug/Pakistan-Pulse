@@ -45,8 +45,8 @@ const chipClass = (pressed: boolean) =>
 /** Compare 2 to 5 elections for one chamber: a stacked history list and a numbers table. */
 export function CompareElections({ detailed }: CompareElectionsProps) {
   const [preset, setPreset] = useState<Preset>("l3");
-  const [chamber, setChamber] = useState<ChamberKey>("senate");
-  const [custom, setCustom] = useState<number[]>([2016, 2020, 2024, 2026]);
+  const [chamber, setChamber] = useState<ChamberKey>("house");
+  const [custom, setCustom] = useState<number[]>([2022, 2024]);
   const [hint, setHint] = useState("");
   const tabRefs = useRef<Record<ChamberKey, HTMLButtonElement | null>>({
     senate: null,
@@ -112,7 +112,8 @@ export function CompareElections({ detailed }: CompareElectionsProps) {
           Compare elections
         </h2>
         <p className="mt-2 text-base leading-7 text-muted">
-          Choose a set of elections, then a chamber.
+          Compare uses the same measure in each year. Choose a chamber; a year without a verified
+          record says &ldquo;Verified data not yet added&rdquo;.
         </p>
       </div>
 

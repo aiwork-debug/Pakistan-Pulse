@@ -8,17 +8,27 @@ import { z } from "zod";
 import { ToastMessage } from "@/components/ui/toast-message";
 import { buttonPrimary, inputBase } from "@/lib/ui";
 
-const TOPICS = ["General", "Story tip", "Correction request", "Advertising", "Technical issue"] as const;
+/*
+ * Fields, topics and messages from the WaningDay handover (section 08). Enable this form on the
+ * contact page only after message delivery and privacy handling have been tested. Until a
+ * delivery backend exists, a genuine submission reports the failure message: success is shown
+ * only after real delivery.
+ */
+const TOPICS = [
+  "General enquiry",
+  "Correction",
+  "Research source",
+  "Contribution",
+  "Rights or permissions",
+  "Privacy",
+] as const;
 
 const MESSAGE_MAX = 2000;
 
 const contactSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Enter your name (at least 2 characters).")
-    .max(80, "Name must be 80 characters or fewer."),
-  email: z.string().trim().min(1, "Enter your email address.").email("Enter a valid email address."),
+  name: z.string().trim().max(80, "Name must be 80 characters or fewer."),
+  email: z.union([z.literal(""), z.string().trim().email("Enter a valid email address.")]),
+  link: z.union([z.literal(""), z.string().trim().url("Enter a full web address, starting with https://.")]),
   topic: z.enum(TOPICS, { errorMap: () => ({ message: "Choose a topic." }) }),
   message: z
     .string()
@@ -30,7 +40,16 @@ const contactSchema = z.object({
 
 type ContactValues = z.infer<typeof contactSchema>;
 
-const DEFAULT_VALUES: ContactValues = { name: "", email: "", topic: "General", message: "", website: "" };
+const DEFAULT_VALUES: ContactValues = {
+  name: "",
+  email: "",
+  link: "",
+  topic: "General enquiry",
+  message: "",
+  website: "",
+};
+
+type Outcome = "sent" | "failed" | null;
 
 function describedBy(...ids: Array<string | false | undefined>) {
   const value = ids.filter(Boolean).join(" ");
@@ -46,7 +65,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export function ContactForm() {
-  const [sent, setSent] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome>(null);
 
   const {
     register,
@@ -64,31 +83,35 @@ export function ContactForm() {
   const control = (invalid: boolean) => clsx(inputBase, invalid ? "border-ink" : "border-border");
 
   async function onSubmit(values: ContactValues) {
-    setSent(false);
+    setOutcome(null);
     // Honeypot filled: almost certainly a bot. Report success and send nothing.
     if (values.website) {
       reset(DEFAULT_VALUES);
-      setSent(true);
+      setOutcome("sent");
       return;
     }
-    // No backend yet: there is no contact-messages table in this phase, so the message is not
-    // stored or sent anywhere. The form validates and then shows the success state.
-    reset(DEFAULT_VALUES);
-    setSent(true);
+    // No delivery backend yet, so nothing is stored or sent. Report the failure honestly
+    // instead of a success that did not happen. Replace this with the real delivery call.
+    setOutcome("failed");
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="relative flex flex-col gap-6">
-      {sent ? (
-        <ToastMessage tone="success" role="status" title="Message sent">
-          Thank you. Our editors will reply within 2 working days.
+      {outcome === "sent" ? (
+        <ToastMessage tone="success" role="status" title="Message received">
+          Your message has been received. If you requested a reply, we will respond where appropriate.
+        </ToastMessage>
+      ) : null}
+      {outcome === "failed" ? (
+        <ToastMessage tone="error" role="alert" title="Message not sent">
+          Your message could not be sent. Please try again later.
         </ToastMessage>
       ) : null}
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <label htmlFor="contact-name" className="text-sm font-semibold text-ink">
-            Name
+            Name (optional)
           </label>
           <input
             id="contact-name"
@@ -104,7 +127,7 @@ export function ContactForm() {
 
         <div className="flex flex-col gap-2">
           <label htmlFor="contact-email" className="text-sm font-semibold text-ink">
-            Email
+            Email (required if you would like a reply)
           </label>
           <input
             id="contact-email"
@@ -117,6 +140,22 @@ export function ContactForm() {
           />
           <FieldError id="contact-email-error" message={errors.email?.message} />
         </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="contact-link" className="text-sm font-semibold text-ink">
+          Page or source link (optional)
+        </label>
+        <input
+          id="contact-link"
+          type="url"
+          inputMode="url"
+          aria-invalid={errors.link ? true : undefined}
+          aria-describedby={describedBy(errors.link && "contact-link-error")}
+          className={clsx(control(Boolean(errors.link)), "h-11")}
+          {...register("link")}
+        />
+        <FieldError id="contact-link-error" message={errors.link?.message} />
       </div>
 
       <div className="flex flex-col gap-2">

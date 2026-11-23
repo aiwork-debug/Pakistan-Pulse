@@ -1,7 +1,6 @@
-import { CONGRESS_SEAT_ROWS, NGA_GOVERNOR_ROWS, RICH_RECORDS } from "@/lib/elections/raw-data";
+import { RICH_RECORDS } from "@/lib/elections/raw-data";
 import type {
   ChamberKey,
-  ControlKey,
   ElectionRecord,
   ElectionType,
   ElectionYear,
@@ -19,97 +18,32 @@ export const CHAMBER_NAMES: Record<ChamberKey, string> = {
   gov: "Governors",
 };
 
-export const LATEST_YEAR = 2026;
+/** The latest year with verified records. The module defaults to the verified 2024 House record. */
+export const LATEST_YEAR = 2024;
 
-/** Every federal election cycle from 1788/89 to 2026, newest first. Presidential years are divisible by 4. */
-export const ELECTION_INDEX: ElectionYear[] = Array.from(
-  { length: (LATEST_YEAR - 1788) / 2 + 1 },
-  (_, i) => {
-    const year = LATEST_YEAR - i * 2;
-    const type: ElectionType = year % 4 === 0 ? "pres" : "mid";
-    return { year, label: year === 1788 ? "1788/89" : String(year), type };
-  },
-);
+/** Shown wherever a record has not been sourced. Missing data is unavailable, never zero. */
+export const UNAVAILABLE_LABEL = "Verified data not yet added";
+
+/**
+ * The election years covered so far, newest first. 2026 is listed so readers can see that its
+ * results are not yet available; no complete historical coverage is implied.
+ */
+export const ELECTION_INDEX: ElectionYear[] = [2026, 2024, 2022].map((year) => ({
+  year,
+  label: String(year),
+  type: (year % 4 === 0 ? "pres" : "mid") as ElectionType,
+}));
 
 export const ELECTION_BY_YEAR: Record<number, ElectionYear> = Object.fromEntries(
   ELECTION_INDEX.map((entry) => [entry.year, entry]),
 );
 
-function ordinal(n: number): string {
-  if (n % 100 >= 11 && n % 100 <= 13) return `${n}th`;
-  if (n % 10 === 1) return `${n}st`;
-  if (n % 10 === 2) return `${n}nd`;
-  if (n % 10 === 3) return `${n}rd`;
-  return `${n}th`;
-}
-
-/** Party names as recorded for each period. They are not modern equivalents. */
-function periodParties(n: number): [string, string, string] {
-  if (n <= 3) return ["Anti-Administration", "Pro-Administration", "Founding-era factions"];
-  if (n <= 17)
-    return ["Democratic-Republicans", "Federalists", "Democratic-Republican / Federalist era"];
-  if (n === 18) return ["Jackson faction", "Adams–Clay faction", "Factional transition era"];
-  if (n <= 20) return ["Jackson faction", "Adams faction", "Factional transition era"];
-  if (n <= 24) return ["Jackson faction", "Anti-Jackson faction", "Jacksonian party era"];
-  if (n <= 33) return ["Democrats", "Whigs", "Democrats / Whigs era"];
-  if (n === 34) return ["Democrats", "Opposition coalition", "Opposition coalition era"];
-  return ["Democrats", "Republicans", "Democrats / Republicans era"];
-}
-
 function buildData(): Record<ChamberKey, Record<number, ElectionRecord>> {
-  const data: Record<ChamberKey, Record<number, ElectionRecord>> = {
+  return {
     senate: { ...RICH_RECORDS.senate },
     house: { ...RICH_RECORDS.house },
     gov: { ...RICH_RECORDS.gov },
   };
-
-  for (const [n, sd, sr, so, hd, hr, ho] of CONGRESS_SEAT_ROWS) {
-    const year = 1788 + 2 * (n - 1);
-    const [p1, p2, era] = periodParties(n);
-    const pairs: [ChamberKey, number, number, number][] = [
-      ["senate", sd, sr, so],
-      ["house", hd, hr, ho],
-    ];
-    for (const [chamber, a, b, o] of pairs) {
-      const existing = data[chamber][year];
-      // Keep the richer modern and reference records.
-      if (existing && !existing.baseline) continue;
-      const total = a + b + o;
-      const control: ControlKey = Math.max(a, b) > total / 2 ? (a > b ? "D" : "R") : "N";
-      data[chamber][year] = {
-        status: "historical",
-        total,
-        after: { D: a, R: b, O: o },
-        partyLabels: { D: p1, R: p2 },
-        comparisonEra: era,
-        historicalNames: n < 35,
-        historicalCompiled: true,
-        control,
-        asOf: `Opening of ${ordinal(n)} Congress (${1789 + 2 * (n - 1)}), compiled historical snapshot`,
-        note: "Congressional party composition, not individual races won. The 'Other' category in the compilation may include third parties and vacant seats. Source tables may use different historical reference dates.",
-        changeNA: "Seat flips not established by this aggregate source",
-        src: ["compiled", "histSen", "histHouse"],
-      };
-    }
-  }
-
-  for (const [year, d, r, i, o] of NGA_GOVERNOR_ROWS) {
-    if (data.gov[year]) continue;
-    data.gov[year] = {
-      status: "historical",
-      total: d + r + i + o,
-      after: { D: d, R: r, I: i, O: o },
-      asOf: `NGA annual snapshot for ${year + 1} (following the ${year} election year)`,
-      comparisonEra: "Democrats / Republicans era",
-      governorAnnualSnapshot: true,
-      note: "Governors serving in the following calendar year. It is NOT the number of governor races won in that election; some governorships change outside the election cycle.",
-      changeNA:
-        "Races won and seats flipped are not recorded in this annual party-affiliation table",
-      src: ["ngaHist"],
-    };
-  }
-
-  return data;
 }
 
 export const ELECTION_DATA = buildData();
@@ -181,6 +115,7 @@ export function seatChange(chamber: ChamberKey, year: number): SeatChange | null
   let base = record.before;
   if (chamber === "house") {
     const previous = getRecord("house", year - 2);
+    // Compare only the same measure (initial election results) in both years.
     if (!previous || previous.total !== record.total) return null;
     base = previous.after;
   }
