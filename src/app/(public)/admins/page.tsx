@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ProfileCard } from "@/components/feed/profile-card";
+import { ProfilesDirectory } from "@/components/feed/profiles-directory";
 import { PROFILE_NOTICE, PROFILES_CHECKED, PUBLIC_PROFILES } from "@/lib/content/profiles";
 import { formatLongDate } from "@/lib/format";
 import { buttonPrimary, kicker } from "@/lib/ui";
@@ -62,13 +62,7 @@ export default function ProfilesPage() {
           </h2>
           <p className="max-w-3xl text-base leading-7 text-muted">{PROFILE_NOTICE}</p>
         </div>
-        <ul className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
-          {PUBLIC_PROFILES.map((profile) => (
-            <li key={profile.id} className="flex">
-              <ProfileCard profile={profile} className="w-full" />
-            </li>
-          ))}
-        </ul>
+        <ProfilesDirectory profiles={PUBLIC_PROFILES} />
       </section>
 
       <section

@@ -40,14 +40,16 @@ export function ProfileCard({ profile, headingLevel = "h3", variant = "full", cl
       id={profile.slug}
       className={clsx("flex scroll-mt-28 flex-col gap-5 rounded-xl border border-border bg-paper p-6", className)}
     >
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-5">
         <PersonAvatar
           name={profile.name}
           gradient={profile.avatarGradient}
           photoUrl={avatarPhotoFor(profile.slug)}
           initials={initialsOf(profile.name)}
-          className="size-16 text-xl"
-          sizes="64px"
+          className={clsx(
+            variant === "full" ? "size-24 text-3xl ring-4 ring-surface sm:size-28" : "size-16 text-xl",
+          )}
+          sizes={variant === "full" ? "112px" : "64px"}
         />
         <div className="flex flex-col gap-1">
           <Heading className="font-serif text-xl font-semibold text-ink">{profile.name}</Heading>
