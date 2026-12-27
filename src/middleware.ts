@@ -33,7 +33,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Every path except static files and images.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Every path except static files, images and video files.
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|webm)$).*)",
   ],
 };

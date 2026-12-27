@@ -168,6 +168,8 @@ export function demoVideoItems(options: {
         kind,
         title: block.title || post.title,
         videoId: block.type === "youtube" ? block.videoId : null,
+        src: block.type === "video" ? block.src || null : null,
+        poster: block.type === "video" ? block.poster || null : null,
         post: demoToSummary(post),
       });
     });

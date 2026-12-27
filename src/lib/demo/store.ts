@@ -101,6 +101,8 @@ export function getDemoState(): DemoState {
   if (!globalForDemo.pulseDemoState) {
     globalForDemo.pulseDemoState = loadState();
   }
+  // Also covers a state already in memory (dev server running before the post was added).
+  if (addCipherPost(globalForDemo.pulseDemoState)) saveDemoState();
   return globalForDemo.pulseDemoState;
 }
 
@@ -120,12 +122,19 @@ function loadState(): DemoState {
     if (existsSync(STORE_FILE)) {
       const parsed = JSON.parse(readFileSync(STORE_FILE, "utf8")) as DemoState;
       // Older or unknown versions are replaced with fresh seed data.
-      if (parsed.version === 13) return parsed;
+      if (parsed.version === 13) {
+        if (addCipherPost(parsed)) {
+          globalForDemo.pulseDemoState = parsed;
+          saveDemoState();
+        }
+        return parsed;
+      }
     }
   } catch (error) {
     console.warn("Demo store file is unreadable; starting from the seed data.", error);
   }
   const seeded = createSeed();
+  addCipherPost(seeded);
   globalForDemo.pulseDemoState = seeded;
   saveDemoState();
   return seeded;
@@ -135,7 +144,6 @@ export function appendDemoAudit(entry: Omit<DemoAudit, "id" | "createdAt">): voi
   const state = getDemoState();
   state.audit.push({ ...entry, id: state.nextAuditId++, createdAt: new Date().toISOString() });
 }
-
 
 // ---------------------------------------------------------------------------
 // Seed data: WaningDay editorial handover content (17 November 2026, Edition 1.0)
@@ -177,7 +185,10 @@ const DEMO_COVERS: Record<string, { file: string; alt: string }> = {
     file: "small-business-credit",
     alt: "A trader arranging vegetables at an open-air market stall.",
   },
-  "WD-A005": { file: "school-enrolment-gap", alt: "A student's hands writing in a spiral notebook." },
+  "WD-A005": {
+    file: "school-enrolment-gap",
+    alt: "A student's hands writing in a spiral notebook.",
+  },
   "WD-A006": {
     file: "open-data-newsrooms",
     alt: "A laptop showing charts next to a phone, notebook, and coffee cup.",
@@ -219,6 +230,73 @@ const DEMO_VIDEOS: Record<string, { videoId: string; title: string }> = {
     title: "Placeholder video (demo): What If the Web had followed a different licensing path?",
   },
 };
+
+/*
+ * WaningDay's own Cipher documentary (first 10 minutes), section 1. The file is a
+ * web-compressed copy in public/videos. It shows on the Watch page as WaningDay originals.
+ */
+const CIPHER_SLUG = "cipher-documentary-first-10-minutes";
+// The poster is cipher-section-1.jpg; the video file is the first three minutes for now.
+const CIPHER_VIDEOS = [
+  {
+    file: "cipher-section-1-short",
+    poster: "cipher-section-1",
+    title: "Cipher: section 1 (first 3 minutes)",
+  },
+];
+
+/** Adds the Cipher documentary post, or brings an older saved copy up to date. True when it changed. */
+function addCipherPost(state: DemoState): boolean {
+  const existing = state.posts.findIndex((post) => post.slug === CIPHER_SLUG);
+  const wanted = CIPHER_VIDEOS.map((video) => `/videos/${video.file}.mp4`).join(",");
+  if (existing !== -1) {
+    const current = state.posts[existing].blocks
+      .flatMap((block) => (block.type === "video" ? [block.src] : []))
+      .join(",");
+    if (current === wanted) return false;
+    state.posts.splice(existing, 1);
+  }
+  const author =
+    state.profiles.find((profile) => profile.username === "editorial-desk") ??
+    state.profiles.find((profile) => profile.role === "ADMIN" || profile.role === "SUPER_ADMIN");
+  if (!author) return false;
+  const date = "2026-12-27T09:00:00.000Z";
+  // No file checks here: on Vercel the server bundle cannot see public/, but the files are served.
+  const videos = CIPHER_VIDEOS;
+  const poster = (file: string) => `/videos/${file}.jpg`;
+  const post: DemoPost = {
+    id: seedId("post", CIPHER_SLUG),
+    slug: CIPHER_SLUG,
+    title: "Cipher: documentary (first 10 minutes)",
+    dek: "Watch the opening section of the WaningDay Cipher documentary.",
+    categoryId:
+      state.categories.find((category) => category.slug === "politics-governance")?.id ?? null,
+    authorId: author.id,
+    status: "PUBLISHED",
+    coverGradient: "deep",
+    coverImageUrl: poster(videos[0].poster),
+    coverAlt: "A frame from the Cipher documentary.",
+    readMinutes: 10,
+    publishedAt: date,
+    createdAt: date,
+    updatedAt: date,
+    blocks: [
+      {
+        type: "paragraph",
+        text: "The opening section of the WaningDay Cipher documentary.",
+      },
+      ...videos.map((video): Block => ({
+        type: "video",
+        src: `/videos/${video.file}.mp4`,
+        poster: poster(video.poster),
+        title: video.title,
+      })),
+    ],
+  };
+  if (existing !== -1) state.posts.splice(existing, 0, post);
+  else state.posts.push(post);
+  return true;
+}
 
 /** A bundled demo photo, or null when the file is not in public/demo (the gradient cover shows instead). */
 function demoPhoto(file: string): string | null {

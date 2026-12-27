@@ -15,7 +15,7 @@ type VideoCardProps = {
   headingLevel?: "h2" | "h3";
 };
 
-/** How long the pointer rests on a card before the muted YouTube preview starts. */
+/** How long the pointer rests on a card before the muted preview starts. */
 const PREVIEW_DELAY_MS = 700;
 
 /*
@@ -44,10 +44,15 @@ export function VideoCard({ video, headingLevel = "h3" }: VideoCardProps) {
   const [starred, setStarred] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const Heading = headingLevel;
-  const { post, videoId } = video;
+  const { post, videoId, src } = video;
+  const playable = Boolean(videoId || src);
   const storyHref = `/post/${post.slug}`;
-  // Stories without a cover photo fall back to the YouTube thumbnail, then the gradient.
-  const posterSrc = post.coverImageUrl ?? (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null);
+  // Uploaded videos use their own poster frame. Otherwise the story's cover photo, then the
+  // YouTube thumbnail, then the gradient.
+  const posterSrc =
+    (src ? video.poster : null) ??
+    post.coverImageUrl ??
+    (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null);
 
   useEffect(
     () => () => {
@@ -57,7 +62,7 @@ export function VideoCard({ video, headingLevel = "h3" }: VideoCardProps) {
   );
 
   function startPreview() {
-    if (!videoId || playing) return;
+    if (!playable || playing) return;
     if (!window.matchMedia("(pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (timer.current) clearTimeout(timer.current);
@@ -90,7 +95,7 @@ export function VideoCard({ video, headingLevel = "h3" }: VideoCardProps) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-linear-to-t from-ink/80 via-ink/10 to-transparent"
         />
-        {videoId ? (
+        {playable ? (
           <button
             type="button"
             aria-label={`Play video: ${video.title}`}
@@ -129,7 +134,19 @@ export function VideoCard({ video, headingLevel = "h3" }: VideoCardProps) {
         )}
       >
         <div className="relative aspect-video bg-ink">
-          {previewing && videoId ? (
+          {previewing && src ? (
+            <video
+              src={src}
+              muted={muted}
+              autoPlay
+              loop
+              playsInline
+              preload="metadata"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 size-full object-cover"
+            />
+          ) : previewing && videoId ? (
             <iframe
               key={muted ? "muted" : "sound"}
               src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&mute=${muted ? 1 : 0}&controls=0&playsinline=1&rel=0&loop=1&playlist=${encodeURIComponent(videoId)}`}
@@ -148,7 +165,7 @@ export function VideoCard({ video, headingLevel = "h3" }: VideoCardProps) {
               className="absolute! inset-0 h-full"
             />
           )}
-          {videoId ? (
+          {playable ? (
             <button
               type="button"
               aria-label={muted ? "Unmute preview" : "Mute preview"}
@@ -173,7 +190,7 @@ export function VideoCard({ video, headingLevel = "h3" }: VideoCardProps) {
 
         <div className="flex flex-col gap-4 p-6">
           <div className="flex items-center gap-3">
-            {videoId ? (
+            {playable ? (
               <button
                 type="button"
                 onClick={watch}
@@ -249,9 +266,11 @@ export function VideoCard({ video, headingLevel = "h3" }: VideoCardProps) {
         </div>
       </div>
 
-      {playing && videoId ? (
+      {playing && playable ? (
         <VideoPlayerDialog
           videoId={videoId}
+          src={src}
+          poster={video.poster}
           title={video.title}
           storyHref={storyHref}
           onClose={() => setPlaying(false)}

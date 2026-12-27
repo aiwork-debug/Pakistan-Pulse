@@ -7,18 +7,22 @@ import { useEffect, useRef } from "react";
 import { focusRing } from "@/lib/ui";
 
 type VideoPlayerDialogProps = {
-  videoId: string;
+  /** YouTube video ID. Used when there is no `src`. */
+  videoId?: string | null;
+  /** Uploaded video file URL, played with the native <video> element. */
+  src?: string | null;
+  poster?: string | null;
   title: string;
   storyHref: string;
   onClose: () => void;
 };
 
 /**
- * Modal YouTube player. It is mounted only after the reader presses play, so nothing is
+ * Modal video player: a YouTube embed, or a native <video> for uploaded files. It is mounted only after the reader presses play, so nothing is
  * requested from youtube-nocookie.com before then. The native <dialog> traps focus, closes
  * on Escape, and returns focus to the play button when it closes.
  */
-export function VideoPlayerDialog({ videoId, title, storyHref, onClose }: VideoPlayerDialogProps) {
+export function VideoPlayerDialog({ videoId, src, poster, title, storyHref, onClose }: VideoPlayerDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -54,6 +58,19 @@ export function VideoPlayerDialog({ videoId, title, storyHref, onClose }: VideoP
         </button>
       </div>
       <div className="relative aspect-video w-full bg-ink">
+        {src ? (
+          <video
+            src={src}
+            poster={poster ?? undefined}
+            controls
+            autoPlay
+            playsInline
+            preload="metadata"
+            className="absolute inset-0 size-full bg-ink"
+          >
+            Your browser cannot play this video.
+          </video>
+        ) : videoId ? (
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0`}
           title={title}
@@ -61,6 +78,7 @@ export function VideoPlayerDialog({ videoId, title, storyHref, onClose }: VideoP
           allowFullScreen
           className="absolute inset-0 size-full border-0"
         />
+        ) : null}
       </div>
       <div className="flex justify-end px-4 py-3 sm:px-5">
         <Link

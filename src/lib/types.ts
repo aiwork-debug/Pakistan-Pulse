@@ -147,6 +147,10 @@ export type VideoItem = {
   title: string;
   /** YouTube video ID for embeds. Null for uploaded videos. */
   videoId: string | null;
+  /** File URL for uploaded videos (played with <video>). Null for YouTube. */
+  src: string | null;
+  /** Poster frame for uploaded videos, when one exists. */
+  poster: string | null;
   post: PostSummary;
 };
 

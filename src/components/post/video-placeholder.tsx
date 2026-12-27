@@ -15,6 +15,26 @@ export function VideoPlaceholder({ src, poster, title }: VideoPlaceholderProps) 
   const [requested, setRequested] = useState(false);
   const label = title || "Video";
 
+  // A file source plays in the native player. HLS streams still wait for the Vidstack player.
+  if (src && !src.endsWith(".m3u8")) {
+    return (
+      <figure className="my-4 flex flex-col gap-3">
+        <video
+          src={src}
+          poster={poster || undefined}
+          controls
+          playsInline
+          preload="metadata"
+          aria-label={label}
+          className="aspect-video w-full overflow-hidden rounded-xl bg-ink"
+        >
+          Your browser cannot play this video.
+        </video>
+        {title ? <figcaption className="text-sm leading-6 text-muted">{title}</figcaption> : null}
+      </figure>
+    );
+  }
+
   return (
     <figure className="my-4 flex flex-col gap-3">
       {/*
