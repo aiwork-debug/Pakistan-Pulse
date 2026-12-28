@@ -236,13 +236,8 @@ const DEMO_VIDEOS: Record<string, { videoId: string; title: string }> = {
  * web-compressed copy in public/videos. It shows on the Watch page as WaningDay originals.
  */
 const CIPHER_SLUG = "cipher-documentary-first-10-minutes";
-// The poster is cipher-section-1.jpg; the video file is the first three minutes for now.
 const CIPHER_VIDEOS = [
-  {
-    file: "cipher-section-1-short",
-    poster: "cipher-section-1",
-    title: "Cipher: section 1 (first 3 minutes)",
-  },
+  { file: "cipher-section-1", poster: "cipher-section-1", title: "Cipher: section 1" },
 ];
 
 /** Adds the Cipher documentary post, or brings an older saved copy up to date. True when it changed. */
