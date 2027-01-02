@@ -38,6 +38,10 @@ export const metadata: Metadata = {
     title: "WaningDay | Evidence. Context. Perspective.",
     description: DESCRIPTION,
     type: "website",
+    // This page sets its own openGraph, so name the share image from src/app explicitly.
+    images: [
+      { url: "/opengraph-image.png", width: 1200, height: 630, alt: "WaningDay. Evidence. Context. Perspective." },
+    ],
   },
 };
 

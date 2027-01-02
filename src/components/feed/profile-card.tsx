@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { avatarPhotoFor } from "@/lib/avatars";
+import { avatarCreditFor, avatarPhotoFor } from "@/lib/avatars";
 import { PROFILE_NOTICE, type PublicProfile } from "@/lib/content/profiles";
 import { sourcesFor } from "@/lib/content/sources";
 import { textLink } from "@/lib/ui";
@@ -34,6 +34,7 @@ function initialsOf(name: string) {
 export function ProfileCard({ profile, headingLevel = "h3", variant = "full", className }: ProfileCardProps) {
   const Heading = headingLevel;
   const sources = sourcesFor(profile.sources);
+  const photoCredit = avatarCreditFor(profile.slug);
 
   return (
     <article
@@ -79,7 +80,10 @@ export function ProfileCard({ profile, headingLevel = "h3", variant = "full", cl
               </li>
             ))}
           </ul>
-          <p className="border-t border-border pt-3 text-xs leading-5 text-muted">{PROFILE_NOTICE}</p>
+          <p className="border-t border-border pt-3 text-xs leading-5 text-muted">
+            {PROFILE_NOTICE}
+            {photoCredit ? ` ${photoCredit}.` : null}
+          </p>
         </>
       ) : (
         <Link href={`/admins#${profile.slug}`} className={clsx(textLink, "w-fit text-sm")}>

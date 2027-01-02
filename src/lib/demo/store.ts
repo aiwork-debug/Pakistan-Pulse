@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ARTICLES, SCRIPTS, SCRIPT_PRODUCTION_NOTES } from "@/lib/content/articles";
 import { sourcesFor } from "@/lib/content/sources";
+import { ARTICLE_IMAGES } from "@/lib/content/images";
 import { TOPICS } from "@/lib/content/topics";
 import type { Block, Category, PostStatus, ProfileStatus, Role } from "@/lib/types";
 
@@ -77,7 +78,7 @@ export type DemoHomepageSlot = {
 };
 
 export type DemoState = {
-  version: 13;
+  version: 14;
   categories: Category[];
   profiles: DemoProfile[];
   posts: DemoPost[];
@@ -122,7 +123,7 @@ function loadState(): DemoState {
     if (existsSync(STORE_FILE)) {
       const parsed = JSON.parse(readFileSync(STORE_FILE, "utf8")) as DemoState;
       // Older or unknown versions are replaced with fresh seed data.
-      if (parsed.version === 13) {
+      if (parsed.version === 14) {
         if (addCipherPost(parsed)) {
           globalForDemo.pulseDemoState = parsed;
           saveDemoState();
@@ -164,52 +165,10 @@ const p = (text: string): Block => ({ type: "paragraph", text });
 const h = (text: string): Block => ({ type: "heading", text });
 
 /*
- * DEMO ONLY: illustrative stock photos bundled in public/demo/ (credits in
- * public/demo/CREDITS.md). They are illustrations, not documentary evidence of the events in
- * each article. Replace them with relevant, licensed images before launch.
+ * Article covers and inside images come from the licensed set WaningDay supplied
+ * (src/lib/content/images.ts, credits in public/demo/CREDITS.md). Each credit line is shown
+ * under the inside image and at the end of the article, as CC BY / CC BY-SA require.
  */
-const DEMO_COVERS: Record<string, { file: string; alt: string }> = {
-  "WD-A001": {
-    file: "assembly-election-reform-walkout",
-    alt: "Members seated in rows of curved benches in a parliament chamber, seen from the gallery.",
-  },
-  "WD-A002": {
-    file: "budget-session-development-spending",
-    alt: "Lawmakers at their desks in a crowded legislative chamber with a packed public gallery.",
-  },
-  "WD-A003": {
-    file: "budget-2026-what-changes",
-    alt: "A calculator, reading glasses, coins, and a notepad on a white table.",
-  },
-  "WD-A004": {
-    file: "small-business-credit",
-    alt: "A trader arranging vegetables at an open-air market stall.",
-  },
-  "WD-A005": {
-    file: "school-enrolment-gap",
-    alt: "A student's hands writing in a spiral notebook.",
-  },
-  "WD-A006": {
-    file: "open-data-newsrooms",
-    alt: "A laptop showing charts next to a phone, notebook, and coffee cup.",
-  },
-  "WD-A007": {
-    file: "monsoon-preparedness",
-    alt: "A residential street under ankle-deep floodwater after heavy rain.",
-  },
-  "WD-A008": {
-    file: "city-transit-pilot",
-    alt: "A modern rapid transit bus waiting at a covered station platform.",
-  },
-  "WD-A009": {
-    file: "womens-football-league",
-    alt: "Women footballers warming up on a pitch in front of stadium seats.",
-  },
-  "WD-A010": {
-    file: "community-libraries",
-    alt: "A bright library with bookshelves and colourful bean bags.",
-  },
-};
 
 /*
  * DEMO ONLY: placeholder videos so the Watch page and video cards can be reviewed. Each is a
@@ -293,11 +252,12 @@ function addCipherPost(state: DemoState): boolean {
   return true;
 }
 
-/** A bundled demo photo, or null when the file is not in public/demo (the gradient cover shows instead). */
-function demoPhoto(file: string): string | null {
-  return existsSync(path.join(process.cwd(), "public", "demo", `${file}.jpg`))
-    ? `/demo/${file}.jpg`
-    : null;
+/**
+ * A bundled photo in public/demo. No file check: on Vercel the server bundle cannot see
+ * public/, but the committed files are served.
+ */
+function demoPhoto(file: string): string {
+  return `/demo/${file}.jpg`;
 }
 
 function createSeed(): DemoState {
@@ -368,10 +328,21 @@ function createSeed(): DemoState {
 
   const articles: DemoPost[] = ordered.map((article, index) => {
     const date = new Date(Date.UTC(2026, 10, 23, 12 - 2 * index, 0, 0)).toISOString();
-    const cover = DEMO_COVERS[article.id];
+    const images = ARTICLE_IMAGES[article.id];
+    const cover = images?.cover;
     const video = DEMO_VIDEOS[article.id];
     const blocks: Block[] = article.paragraphs.map(p);
+    if (images?.inside) {
+      // After the second paragraph, where the article has set up its subject.
+      blocks.splice(Math.min(2, blocks.length), 0, {
+        type: "image",
+        url: demoPhoto(images.inside.file),
+        alt: images.inside.alt,
+        caption: `${images.inside.caption} ${images.inside.credit}.`,
+      });
+    }
     if (video) blocks.push({ type: "youtube", videoId: video.videoId, title: video.title });
+    if (cover) blocks.push(p(`Cover image: ${cover.caption} ${cover.credit}.`));
     return {
       id: seedId("post", article.slug),
       slug: article.slug,
@@ -426,7 +397,7 @@ function createSeed(): DemoState {
 
   const seededAt = "2026-11-17T09:00:00Z";
   return {
-    version: 13,
+    version: 14,
     categories,
     profiles: [owner, desk],
     posts: [...articles, ...scripts],

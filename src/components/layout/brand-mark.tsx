@@ -9,8 +9,8 @@ type BrandMarkProps = {
 };
 
 /**
- * WaningDay wordmark. The earlier "P" square logo was removed with the Pulse name; a simple
- * wordmark is used until an approved WaningDay mark exists.
+ * WaningDay logo: the approved sunset icon (public/brand, from the "WaningDay Logo" pack) next
+ * to the wordmark as live text, so it stays sharp and readable at header size.
  */
 export function BrandMark({ size = "md", href = "/", className }: BrandMarkProps) {
   return (
@@ -19,6 +19,14 @@ export function BrandMark({ size = "md", href = "/", className }: BrandMarkProps
       aria-label="WaningDay home"
       className={clsx("group inline-flex items-center gap-2.5 rounded-md", focusRing, className)}
     >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/waningday-studio-icon.svg"
+        alt=""
+        width={size === "sm" ? 28 : 36}
+        height={size === "sm" ? 28 : 36}
+        className="shrink-0"
+      />
       <span
         className={clsx(
           "font-serif font-bold tracking-tight text-ink",
